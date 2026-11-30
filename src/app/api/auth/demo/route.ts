@@ -6,7 +6,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const next = searchParams.get("next") || "/katalog";
 
-  const email = "rafierbakti17@gmail.com";
+  const email = "rafi.erbakti@example.com";
   const name = "Rafi Erbakti";
   const image = "https://api.dicebear.com/7.x/avataaars/svg?seed=RafiErbakti&backgroundColor=1a73e8";
 

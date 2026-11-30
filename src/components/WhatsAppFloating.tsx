@@ -1,15 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { WHATSAPP_NUMBER } from "@/lib/utils";
+import { useToast } from "@/components/ToastProvider";
 
 export function WhatsAppFloating() {
   const [isOpen, setIsOpen] = useState(false);
-
-  const defaultMessage = encodeURIComponent(
-    "Halo Admin Grent, saya ingin konsultasi sewa gadget (cek unit / harga / ketersediaan)."
-  );
-  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${defaultMessage}`;
+  const { showToast } = useToast();
 
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
@@ -44,14 +40,13 @@ export function WhatsAppFloating() {
             </p>
           </div>
 
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-700"
+          <button
+            type="button"
+            onClick={() => showToast("Maaf ya lagi diperbaiki link nya", "info")}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-700 cursor-pointer"
           >
             <span>Chat via WhatsApp</span>
-          </a>
+          </button>
         </div>
       )}
 

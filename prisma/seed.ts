@@ -13,6 +13,7 @@ const gadgets = [
     monthlyPrice: 4500000,
     stock: 3,
     description: "Performa tinggi untuk video editing 4K, coding, dan rendering berat. Layar Liquid Retina XDR 120Hz.",
+    imageUrl: "/gadgets/macbook-pro-14-m3.jpg",
     imageEmoji: "💻",
   },
   {
@@ -25,6 +26,7 @@ const gadgets = [
     monthlyPrice: 2800000,
     stock: 5,
     description: "Desain ultra-tipis, baterai awet hingga 18 jam. Sangat cocok untuk presentasi, kuliah, dan kerja kantor.",
+    imageUrl: "/gadgets/macbook-air-m2.jpg",
     imageEmoji: "💻",
   },
   {
@@ -37,6 +39,7 @@ const gadgets = [
     monthlyPrice: 1900000,
     stock: 4,
     description: "Laptop bisnis legendaris dengan keyboard ternyaman dan ketahanan militer. Ideal untuk kantor & seminar.",
+    imageUrl: "/gadgets/thinkpad-t14-gen4.png",
     imageEmoji: "💼",
   },
   {
@@ -49,6 +52,7 @@ const gadgets = [
     monthlyPrice: 4200000,
     stock: 2,
     description: "Laptop gaming & 3D rendering powerful dengan layar OLED Nebula Display. Siap untuk turnamen eSports.",
+    imageUrl: "/gadgets/asus-rog-g14.png",
     imageEmoji: "⚡",
   },
   {
@@ -61,6 +65,7 @@ const gadgets = [
     monthlyPrice: 3000000,
     stock: 4,
     description: "Flagship Apple tercanggih dengan kamera 48MP, 5x optical zoom, dan layar Super Retina XDR 6.9\".",
+    imageUrl: "/gadgets/iphone-16-pro-max.jpg",
     imageEmoji: "📱",
   },
   {
@@ -73,6 +78,7 @@ const gadgets = [
     monthlyPrice: 2600000,
     stock: 5,
     description: "Performa A18 Pro, Camera Control button, dan desain titanium ringan untuk konten kreator.",
+    imageUrl: "/gadgets/iphone-16-pro.jpg",
     imageEmoji: "🖤",
   },
   {
@@ -85,6 +91,7 @@ const gadgets = [
     monthlyPrice: 2800000,
     stock: 3,
     description: "Layar Dynamic AMOLED 2X, S-Pen terintegrasi, Galaxy AI, dan zoom kamera hingga 100x.",
+    imageUrl: "/gadgets/galaxy-s24-ultra.png",
     imageEmoji: "🤖",
   },
   {
@@ -97,6 +104,7 @@ const gadgets = [
     monthlyPrice: 1600000,
     stock: 6,
     description: "Pilihan favorit untuk kebutuhan sehari-hari, liburan, dan foto estetik dengan Dynamic Island.",
+    imageUrl: "/gadgets/iphone-15.jpg",
     imageEmoji: "💗",
   },
   {
@@ -109,6 +117,7 @@ const gadgets = [
     monthlyPrice: 3000000,
     stock: 3,
     description: "iPad tertipis dengan layar Ultra Retina Tandem OLED dan chip M4 revolusioner. Sudah termasuk Apple Pencil Pro.",
+    imageUrl: "/gadgets/ipad-pro-11-m4.jpg",
     imageEmoji: "🎨",
   },
   {
@@ -121,14 +130,15 @@ const gadgets = [
     monthlyPrice: 1700000,
     stock: 4,
     description: "Sangat fleksibel untuk digital sketching, baca modul kuliah, POS kasir event, dan konsumsi media.",
+    imageUrl: "/gadgets/ipad-air-5.jpg",
     imageEmoji: "📱",
   },
 ];
 
 async function main() {
   await prisma.rental.deleteMany();
-  await prisma.phone.deleteMany();
-  await prisma.phone.createMany({ data: gadgets });
+  await prisma.gadget.deleteMany();
+  await prisma.gadget.createMany({ data: gadgets });
   console.log(`Berhasil melakukan seed ${gadgets.length} unit gadget.`);
 }
 

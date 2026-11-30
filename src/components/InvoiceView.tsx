@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { formatIDR, WHATSAPP_NUMBER } from "@/lib/utils";
+import { formatIDR } from "@/lib/utils";
+import { useToast } from "@/components/ToastProvider";
 
 type RentalWithPhone = {
   id: string;
@@ -20,7 +21,13 @@ type RentalWithPhone = {
   paymentStatus?: string;
   expiresAt?: Date | string | null;
   createdAt: Date | string;
-  phone: {
+  gadget?: {
+    model: string;
+    category?: string;
+    storage: string;
+    color: string;
+  };
+  phone?: {
     model: string;
     category?: string;
     storage: string;
@@ -30,6 +37,8 @@ type RentalWithPhone = {
 
 export function InvoiceView({ rental }: { rental: RentalWithPhone }) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const { showToast } = useToast();
+  const gadget = rental.gadget || rental.phone || { model: "Gadget", storage: "-", color: "-", category: "Gadget" };
 
   const isPaid =
     rental.paymentStatus === "PAID" ||
@@ -164,7 +173,7 @@ export function InvoiceView({ rental }: { rental: RentalWithPhone }) {
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink)] px-3.5 py-2 text-xs font-bold text-white hover:bg-black shadow-xs transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--cta)] px-3.5 py-2 text-xs font-bold text-white hover:bg-black shadow-xs transition cursor-pointer"
           >
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -172,26 +181,25 @@ export function InvoiceView({ rental }: { rental: RentalWithPhone }) {
             <span>Cetak</span>
           </button>
 
-          <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-              `Halo Admin Grent, ini konfirmasi invoice sewa ID: ${rental.id} (${rental.phone.model}) a/n ${rental.customerName}.`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs transition"
+          <button
+            type="button"
+            onClick={() => showToast("Maaf ya lagi diperbaiki link nya", "info")}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs transition cursor-pointer"
           >
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
             <span>WhatsApp Admin</span>
-          </a>
+          </button>
         </div>
       </div>
 
       {/* Sheet Invoice Utama (Diformat agar presisi muat dalam 1 halaman A4) */}
       <div
         id="invoice-sheet"
-        className="invoice-card rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-7 shadow-sm text-xs text-[var(--ink)]"
+        data-light-surface="true"
+        data-invoice-paper="true"
+        className="invoice-card rounded-2xl border border-[var(--line)] bg-white text-slate-900 p-5 sm:p-7 shadow-sm text-xs"
       >
         {/* Header Invoice */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
@@ -290,13 +298,13 @@ export function InvoiceView({ rental }: { rental: RentalWithPhone }) {
               <tbody className="divide-y divide-[var(--line)]/60">
                 <tr>
                   <td className="py-2 px-2.5">
-                    <p className="font-bold text-[var(--ink)]">{rental.phone.model}</p>
+                    <p className="font-bold text-[var(--ink)]">{gadget.model}</p>
                     <span className="text-[10px] text-[var(--muted)] bg-gray-100 px-1.5 py-0.2 rounded">
-                      {rental.phone.category || "Gadget"} · Paket {rental.rentalPackage}
+                      {gadget.category || "Gadget"} · Paket {rental.rentalPackage}
                     </span>
                   </td>
                   <td className="py-2 px-2.5 text-[var(--muted)]">
-                    {rental.phone.storage} · {rental.phone.color}
+                    {gadget.storage} · {gadget.color}
                   </td>
                   <td className="py-2 px-2.5 text-[var(--muted)]">
                     <p>{formattedStart} s/d {formattedEnd}</p>

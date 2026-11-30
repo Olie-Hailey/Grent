@@ -90,7 +90,7 @@ export function buildWhatsAppBookingMessage(params: {
       : "Ambil Sendiri di Toko";
 
   const lines = [
-    `Halo Admin Grent 💬, saya ingin konfirmasi sewa gadget:`,
+    `Halo Admin Grent, saya ingin konfirmasi sewa gadget:`,
     params.bookingId ? `• *ID Booking:* ${params.bookingId}` : null,
     `• *Nama Penyewa:* ${params.customerName}`,
     `• *Unit Gadget:* ${params.gadgetModel}`,

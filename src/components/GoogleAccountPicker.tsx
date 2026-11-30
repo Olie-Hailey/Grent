@@ -13,26 +13,26 @@ export type GoogleAccount = {
 const DEFAULT_ACCOUNTS: GoogleAccount[] = [
   {
     name: "Rafi",
-    email: "backlegaming17@gmail.com",
+    email: "rafi.demo@example.com",
     avatarText: "R",
     avatarBg: "bg-[#494c50]",
   },
   {
-    name: "MI F7",
-    email: "fml062334@gmail.com",
-    avatarText: "MI",
+    name: "Nadia Putri",
+    email: "nadia.putri@example.com",
+    avatarText: "NP",
     avatarBg: "bg-[#6a1b9a]",
   },
   {
     name: "Rafi Erbakti",
-    email: "rafierbakti17@gmail.com",
+    email: "rafi.erbakti@example.com",
     avatarText: "RE",
     avatarBg: "bg-[#137333]",
     imageUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=RafiErbakti&backgroundColor=1a73e8",
   },
   {
     name: "Budi Santoso",
-    email: "budisantoso@gmail.com",
+    email: "budi.santoso@example.com",
     avatarText: "BS",
     avatarBg: "bg-[#1a73e8]",
   },

@@ -25,13 +25,16 @@ export default async function ProfilePage({ searchParams }: Props) {
   const profile = await getCustomerProfileByEmail(customer.email);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-6">
-        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-black tracking-tight text-[var(--ink)]">
+    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
+      <div className="mb-6 rounded-3xl border border-[var(--line)] bg-white/85 backdrop-blur-sm p-6 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">
+          Data Identitas &amp; KYC
+        </span>
+        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-black tracking-tight text-[var(--ink)] mt-1.5">
           Profil Saya
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-[var(--muted)]">
-          Kelola informasi dan keamanan akun Anda
+          Kelola informasi diri dan dokumen verifikasi e-KTP akun Anda
         </p>
       </div>
 

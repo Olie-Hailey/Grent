@@ -27,7 +27,7 @@ export const VERIFIED_TESTER_ACCOUNTS: Record<
     avatarUrl: string;
   }
 > = {
-  "rafierbakti17@gmail.com": {
+  "rafi.erbakti@example.com": {
     name: "Rafi Erbakti",
     phone: "0812-9876-5432",
     address: "Jl. Margonda Raya No. 100, Beji, Depok, Jawa Barat 16424",
@@ -35,7 +35,7 @@ export const VERIFIED_TESTER_ACCOUNTS: Record<
     idCardUrl: "/ktp-verified-demo.svg",
     avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=RafiErbakti&backgroundColor=1a73e8",
   },
-  "backlegaming17@gmail.com": {
+  "rafi.demo@example.com": {
     name: "Rafi",
     phone: "0812-3456-7890",
     address: "Jl. Margonda Raya No. 100, Depok, Jawa Barat",
@@ -43,7 +43,7 @@ export const VERIFIED_TESTER_ACCOUNTS: Record<
     idCardUrl: "/ktp-verified-demo.svg",
     avatarUrl: "https://api.dicebear.com/7.x/initials/svg?seed=Rafi&backgroundColor=494c50",
   },
-  "budisantoso@gmail.com": {
+  "budi.santoso@example.com": {
     name: "Budi Santoso",
     phone: "0812-9876-5432",
     address: "Jl. Akses UI No. 45, Kelapa Dua, Depok",

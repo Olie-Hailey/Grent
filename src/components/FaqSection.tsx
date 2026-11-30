@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/components/ToastProvider";
 
 const faqs = [
   {
@@ -35,18 +36,19 @@ const faqs = [
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { showToast } = useToast();
 
   function toggle(idx: number) {
     setOpenIndex(openIndex === idx ? null : idx);
   }
 
   return (
-    <section className="my-16 border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
+    <section className="my-16 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
       <div className="mb-10 text-center max-w-xl mx-auto">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
           FAQ
         </p>
-        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl sm:text-3xl text-[var(--ink)]">
+        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
           Pertanyaan yang Sering Diajukan
         </h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
@@ -54,28 +56,47 @@ export function FaqSection() {
         </p>
       </div>
 
-      <div className="max-w-3xl mx-auto divide-y divide-[var(--line)] border-y border-[var(--line)]">
+      <div className="max-w-3xl mx-auto space-y-3">
         {faqs.map((faq, idx) => {
           const isOpen = openIndex === idx;
           return (
-            <div key={idx} className="py-4">
+            <div
+              key={idx}
+              className={`rounded-2xl border transition-all duration-200 ${
+                isOpen
+                  ? "border-[var(--accent)]/50 bg-slate-50/70 shadow-2xs"
+                  : "border-[var(--line)] bg-white hover:border-slate-300"
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => toggle(idx)}
-                className="flex w-full items-center justify-between text-left gap-4 group"
+                className="flex w-full items-center justify-between text-left gap-4 px-5 py-4 cursor-pointer group"
               >
-                <span className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition">
+                <span className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition">
                   {faq.q}
                 </span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-sm font-semibold text-[var(--muted)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-sm font-bold transition-all duration-200 ${
+                    isOpen
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white rotate-180"
+                      : "border-[var(--line)] bg-white text-[var(--muted)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
+                  }`}
+                >
                   {isOpen ? "−" : "+"}
                 </span>
               </button>
-              {isOpen && (
-                <div className="mt-3 text-sm leading-relaxed text-[var(--muted)] animate-in fade-in duration-200">
-                  {faq.a}
+              <div
+                className={`grid transition-all duration-300 ease-out ${
+                  isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <p className="px-5 pb-4 text-xs sm:text-sm leading-relaxed text-[var(--muted)]">
+                    {faq.a}
+                  </p>
                 </div>
-              )}
+              </div>
             </div>
           );
         })}
@@ -83,14 +104,13 @@ export function FaqSection() {
 
       <div className="mt-8 text-center text-sm text-[var(--muted)]">
         Masih punya pertanyaan lain?{" "}
-        <a
-          href="https://wa.me/62895622996629?text=Halo%20Admin%20Grent%2C%20saya%20punya%20pertanyaan%20seputar%20sewa%20gadget"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-[var(--accent)] hover:underline"
+        <button
+          type="button"
+          onClick={() => showToast("Maaf ya lagi diperbaiki link nya", "info")}
+          className="font-bold text-[var(--accent)] hover:underline cursor-pointer"
         >
           Tanya langsung ke CS WhatsApp →
-        </a>
+        </button>
       </div>
     </section>
   );

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { formatIDR, WHATSAPP_NUMBER } from "@/lib/utils";
+import { BannerSkeleton } from "@/components/Skeletons";
+import { formatIDR } from "@/lib/utils";
+import { useToast } from "@/components/ToastProvider";
 
 export type StoredRental = {
   id: string;
@@ -19,6 +21,7 @@ export type StoredRental = {
 };
 
 export function ActiveRentalNote() {
+  const { showToast } = useToast();
   const [rental, setRental] = useState<StoredRental | null>(null);
   const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState<number>(() => Date.now());
@@ -59,12 +62,13 @@ export function ActiveRentalNote() {
       .then((data) => {
         if (data?.activeRental) {
           const ar = data.activeRental;
+          const g = ar.gadget || ar.phone;
           const synced: StoredRental = {
             id: ar.id,
-            gadgetModel: ar.phone?.model || "Gadget",
-            category: ar.phone?.category || "Gadget",
-            storage: ar.phone?.storage,
-            color: ar.phone?.color,
+            gadgetModel: g?.model || "Gadget",
+            category: g?.category || "Gadget",
+            storage: g?.storage,
+            color: g?.color,
             startDate: new Date(ar.startDate).toISOString().slice(0, 10),
             endDate: new Date(ar.endDate).toISOString().slice(0, 10),
             totalPrice: ar.totalPrice,
@@ -124,12 +128,13 @@ export function ActiveRentalNote() {
         throw new Error(data.error || "ID Booking tidak ditemukan");
       }
 
+      const g = data.gadget || data.phone;
       const newRental: StoredRental = {
         id: data.id,
-        gadgetModel: data.phone?.model || "Gadget",
-        category: data.phone?.category || "Gadget",
-        storage: data.phone?.storage,
-        color: data.phone?.color,
+        gadgetModel: g?.model || "Gadget",
+        category: g?.category || "Gadget",
+        storage: g?.storage,
+        color: g?.color,
         startDate: new Date(data.startDate).toISOString().slice(0, 10),
         endDate: new Date(data.endDate).toISOString().slice(0, 10),
         totalPrice: data.totalPrice,
@@ -178,12 +183,7 @@ export function ActiveRentalNote() {
   }
 
   if (!mounted) {
-    return (
-      <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 animate-pulse">
-        <div className="h-4 w-48 bg-gray-200 rounded mb-2"></div>
-        <div className="h-3 w-72 bg-gray-100 rounded"></div>
-      </div>
-    );
+    return <BannerSkeleton />;
   }
 
   // Hitung sisa waktu sewa secara REALTIME sejak waktu pemesanan (createdAt)
@@ -253,16 +253,16 @@ export function ActiveRentalNote() {
     <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden transition-all duration-300">
       {/* Keadaan 1: Ada rental yang sedang aktif */}
       {rental && !isExpired ? (
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-50/60 via-white to-white border-l-4 border-l-emerald-500">
+        <div data-active-rental-banner="true" className="p-4 sm:p-5 bg-gradient-to-r from-emerald-50/60 via-white to-white dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-900 border-l-4 border-l-emerald-500">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-xs font-bold text-emerald-800 shadow-sm">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-xs font-bold text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-800/60 shadow-sm">
                 UNIT
               </span>
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                  <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-800/60">
                     <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     Masa Sewa Sedang Berjalan
                   </span>
@@ -282,9 +282,9 @@ export function ActiveRentalNote() {
 
                 {/* Sisa Masa Sewa Realtime */}
                 <div className="mt-1.5 space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-emerald-800">
-                    <span className="font-semibold text-emerald-900">Sisa masa sewa:</span>
-                    <span className="font-bold font-mono tracking-tight text-emerald-950 bg-emerald-100/90 px-2 py-0.5 rounded-md border border-emerald-300 shadow-2xs">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300">
+                    <span className="font-semibold text-emerald-900 dark:text-emerald-200">Sisa masa sewa:</span>
+                    <span className="font-bold font-mono tracking-tight text-emerald-950 dark:text-emerald-200 bg-emerald-100/90 dark:bg-emerald-950/90 px-2 py-0.5 rounded-md border border-emerald-300 dark:border-emerald-700/80 shadow-2xs">
                       {daysLeft > 0 && `${daysLeft} hari `}
                       {hoursLeft} jam {minutesLeft} menit {secondsLeft} detik lagi
                     </span>
@@ -307,28 +307,25 @@ export function ActiveRentalNote() {
               <button
                 type="button"
                 onClick={() => setShowDetails(!showDetails)}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-gray-50 transition cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--line)] bg-white dark:bg-slate-800 text-[var(--ink)] hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
               >
                 {showDetails ? "Tutup Rincian" : "Rincian Sewa"}
               </button>
 
               <Link
                 href={`/invoice/${rental.id}`}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-gray-50 transition"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--line)] bg-white dark:bg-slate-800 text-[var(--ink)] hover:bg-gray-50 dark:hover:bg-slate-700 transition"
               >
                 Cek Invoice
               </Link>
 
-              <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                  `Halo Admin Grent, saya ingin konsultasi / perpanjang masa sewa untuk booking ID: ${rental.id} (${rental.gadgetModel}).`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition inline-flex items-center gap-1"
+              <button
+                type="button"
+                onClick={() => showToast("Maaf ya lagi diperbaiki link nya", "info")}
+                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>Perpanjang Sewa</span>
-              </a>
+              </button>
 
               <button
                 type="button"
@@ -345,7 +342,7 @@ export function ActiveRentalNote() {
 
           {/* Rincian Sewa Tambahan (Collapsible) */}
           {showDetails && (
-            <div className="mt-4 pt-3 border-t border-[var(--line)]/70 text-xs text-[var(--muted)] grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/70 p-3 rounded-lg">
+            <div className="mt-4 pt-3 border-t border-[var(--line)]/70 text-xs text-[var(--muted)] grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/70 dark:bg-slate-800/70 p-3 rounded-lg">
               <div>
                 <span className="block text-[11px] text-gray-400">Penyewa</span>
                 <strong className="text-[var(--ink)]">{rental.customerName || "Penyewa"}</strong>
@@ -360,7 +357,7 @@ export function ActiveRentalNote() {
               </div>
               <div>
                 <span className="block text-[11px] text-gray-400">Total Biaya</span>
-                <strong className="text-emerald-700 font-bold">
+                <strong className="text-emerald-700 dark:text-emerald-400 font-bold">
                   {rental.totalPrice ? formatIDR(rental.totalPrice) : "-"}
                 </strong>
               </div>
@@ -369,7 +366,7 @@ export function ActiveRentalNote() {
         </div>
       ) : rental && isExpired ? (
         /* Keadaan 2: Sewa telah selesai / expired */
-        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-50/50 border-l-4 border-l-amber-500">
+        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-50/50 dark:bg-amber-950/30 border-l-4 border-l-amber-500">
           <div>
             <p className="font-bold text-sm text-[var(--ink)]">
               Masa Sewa {rental.gadgetModel} Telah Berakhir
@@ -382,7 +379,7 @@ export function ActiveRentalNote() {
           <div className="flex items-center gap-2">
             <Link
               href="/katalog"
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--ink)] text-white hover:bg-[var(--accent)] transition"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--cta)] text-white hover:bg-[var(--accent)] transition"
             >
               <span>Sewa Unit Baru</span>
             </Link>
@@ -399,7 +396,7 @@ export function ActiveRentalNote() {
         /* Keadaan 3: Belum ada rental apapun */
         <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-[var(--muted)]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 dark:bg-slate-800 text-xs font-bold text-[var(--muted)]">
               INFO
             </span>
             <div>
@@ -407,7 +404,7 @@ export function ActiveRentalNote() {
                 <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)]">
                   Kamu belum rental apapun
                 </h3>
-                <span className="text-[10px] font-semibold bg-gray-100 text-[var(--muted)] px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-semibold bg-gray-100 dark:bg-slate-800 text-[var(--muted)] px-2 py-0.5 rounded-full">
                   Status: Nonaktif
                 </span>
               </div>
@@ -420,7 +417,7 @@ export function ActiveRentalNote() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/katalog"
-              className="px-4 py-2 text-xs font-bold rounded-lg bg-[var(--ink)] text-white hover:bg-[var(--accent)] shadow-sm transition"
+              className="px-4 py-2 text-xs font-bold rounded-lg bg-[var(--cta)] text-white hover:bg-[var(--accent)] shadow-sm transition"
             >
               <span>Mulai Sewa Sekarang</span>
             </Link>
@@ -428,7 +425,7 @@ export function ActiveRentalNote() {
             <button
               type="button"
               onClick={() => setShowCheckInput(!showCheckInput)}
-              className="px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--ink)] hover:border-gray-400 transition cursor-pointer"
+              className="px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--line)] bg-white dark:bg-slate-800 text-[var(--muted)] hover:text-[var(--ink)] hover:border-gray-400 dark:hover:border-slate-600 transition cursor-pointer"
             >
               {showCheckInput ? "Tutup" : "Cek ID Booking"}
             </button>
@@ -437,7 +434,7 @@ export function ActiveRentalNote() {
               type="button"
               onClick={handleSetDemoRental}
               title="Klik untuk mencoba simulasi tampilan saat sedang menyewa"
-              className="px-2.5 py-2 text-[11px] font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition cursor-pointer"
+              className="px-2.5 py-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-lg transition cursor-pointer"
             >
               Simulasi Sewa
             </button>
@@ -449,7 +446,7 @@ export function ActiveRentalNote() {
       {showCheckInput && !rental && (
         <form
           onSubmit={handleLookupBooking}
-          className="border-t border-[var(--line)] bg-[#f8fafc] p-3.5 flex flex-wrap items-center gap-2.5 text-xs animate-in fade-in"
+          className="border-t border-[var(--line)] bg-[#f8fafc] dark:bg-slate-900/80 p-3.5 flex flex-wrap items-center gap-2.5 text-xs animate-in fade-in"
         >
           <span className="text-[var(--muted)] font-medium">Masukkan ID Booking kamu:</span>
           <input
@@ -458,12 +455,12 @@ export function ActiveRentalNote() {
             placeholder="Contoh: cm1..."
             value={bookingIdInput}
             onChange={(e) => setBookingIdInput(e.target.value)}
-            className="flex-1 min-w-[180px] max-w-xs border border-[var(--line)] bg-white px-3 py-1.5 rounded-lg outline-none focus:border-[var(--accent)] text-xs"
+            className="flex-1 min-w-[180px] max-w-xs border border-[var(--line)] bg-white dark:bg-slate-800 text-[var(--ink)] px-3 py-1.5 rounded-lg outline-none focus:border-[var(--accent)] text-xs"
           />
           <button
             type="submit"
             disabled={checkLoading}
-            className="bg-[var(--ink)] text-white px-3.5 py-1.5 rounded-lg font-semibold hover:bg-[var(--accent)] transition disabled:opacity-50 cursor-pointer"
+            className="bg-[var(--cta)] text-white px-3.5 py-1.5 rounded-lg font-semibold hover:bg-[var(--accent)] transition disabled:opacity-50 cursor-pointer"
           >
             {checkLoading ? "Mengecek..." : "Tampilkan Status"}
           </button>

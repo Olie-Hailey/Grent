@@ -1,8 +1,10 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { scryptSync, timingSafeEqual } from "crypto";
 
 export const SESSION_COOKIE = "irent_session";
 export const CUSTOMER_COOKIE = "grent_customer_session";
+export const OAUTH_STATE_COOKIE = "grent_oauth_state";
 
 export type SessionPayload = {
   role: "admin";
@@ -33,21 +35,36 @@ export function getAdminCredentials() {
   };
 }
 
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+function verifyPassword(inputPass: string, stored: string): boolean {
+  if (stored.startsWith("scrypt:")) {
+    const [, salt, hexHash] = stored.split(":");
+    if (!salt || !hexHash) return false;
+    try {
+      const derived = scryptSync(inputPass, salt, 64);
+      const expected = Buffer.from(hexHash, "hex");
+      if (derived.length !== expected.length) return false;
+      return timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
+  }
+  return safeEqual(inputPass, stored);
+}
+
 export function isValidStaffAdminLogin(identifier: string, pass: string): boolean {
   const creds = getAdminCredentials();
-  if (pass !== creds.password) return false;
+  const storedPassword = process.env.ADMIN_PASSWORD_HASH || creds.password;
+  if (!verifyPassword(pass, storedPassword)) return false;
 
   const clean = identifier.trim().toLowerCase();
-  if (clean === creds.email.toLowerCase() || clean === creds.username.toLowerCase()) {
-    return true;
-  }
-
-  // Izinkan format email staffadmin (misal: budi@staffadmin.id atau @staffadmin.grent.com)
-  if (clean.endsWith("@staffadmin.id") || clean.endsWith("@staffadmin.com") || clean.endsWith("@staffadmin.grent.id")) {
-    return true;
-  }
-
-  return false;
+  return clean === creds.email.toLowerCase() || clean === creds.username.toLowerCase();
 }
 
 export async function createSessionToken(payload: SessionPayload) {

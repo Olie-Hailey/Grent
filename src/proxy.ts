@@ -13,11 +13,11 @@ function needsAuth(request: NextRequest) {
     return true;
   }
 
-  if (pathname === "/api/phones" && method !== "GET") {
+  if ((pathname === "/api/phones" || pathname === "/api/gadgets") && method !== "GET") {
     return true;
   }
 
-  if (pathname.startsWith("/api/phones/") && method !== "GET") {
+  if ((pathname.startsWith("/api/phones/") || pathname.startsWith("/api/gadgets/")) && method !== "GET") {
     return true;
   }
 
@@ -61,6 +61,8 @@ export const config = {
     "/admin/:path*",
     "/api/phones",
     "/api/phones/:path*",
+    "/api/gadgets",
+    "/api/gadgets/:path*",
     "/api/rentals",
     "/api/rentals/:path*",
     "/api/upload",

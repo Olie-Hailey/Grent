@@ -75,7 +75,7 @@ export function UserMenu({ customer }: { customer: CustomerPayload | null }) {
       <button
         type="button"
         onClick={() => setDropdownOpen(!dropdownOpen)}
-        className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-white p-1 pr-2.5 text-xs font-semibold text-[var(--ink)] shadow-sm hover:border-gray-400 transition"
+        className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-white dark:bg-slate-800 dark:border-slate-700 p-1 pr-2.5 text-xs font-semibold text-[var(--ink)] shadow-sm hover:border-gray-400 transition"
       >
         {customer.image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -105,11 +105,11 @@ export function UserMenu({ customer }: { customer: CustomerPayload | null }) {
       </button>
 
       {dropdownOpen && (
-        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--line)] bg-white p-2 shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="px-3 py-2 border-b border-gray-100">
+        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--line)] bg-white dark:bg-slate-900 dark:border-slate-800 p-2 shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="px-3 py-2 border-b border-gray-100 dark:border-slate-800">
             <p className="text-xs font-bold text-[var(--ink)] truncate">{customer.name}</p>
             <p className="text-[11px] text-[var(--muted)] truncate">{customer.email}</p>
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
               Penyewa Terverifikasi
             </span>
@@ -119,7 +119,7 @@ export function UserMenu({ customer }: { customer: CustomerPayload | null }) {
             <Link
               href="/pesanan-saya"
               onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-gray-50 transition"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-gray-50 dark:hover:bg-slate-800 transition"
             >
               <svg className="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />

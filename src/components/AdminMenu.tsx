@@ -47,7 +47,7 @@ export function AdminMenu({ admin }: { admin: AdminProfileData | null }) {
       <button
         type="button"
         onClick={() => setDropdownOpen(!dropdownOpen)}
-        className="flex items-center gap-2 rounded-full border border-gray-800 bg-[var(--ink)] p-1 pr-2.5 text-xs font-semibold text-white shadow-xs hover:opacity-90 transition cursor-pointer"
+        className="flex items-center gap-2 rounded-full border border-gray-800 bg-[var(--cta)] p-1 pr-2.5 text-xs font-semibold text-white shadow-xs hover:opacity-90 transition cursor-pointer"
       >
         {admin?.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -80,11 +80,11 @@ export function AdminMenu({ admin }: { admin: AdminProfileData | null }) {
       </button>
 
       {dropdownOpen && (
-        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--line)] bg-white p-2 shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="px-3 py-2 border-b border-gray-100">
+        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--line)] bg-white dark:bg-slate-900 dark:border-slate-800 p-2 shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="px-3 py-2 border-b border-gray-100 dark:border-slate-800">
             <p className="text-xs font-bold text-[var(--ink)] truncate">{name}</p>
             <p className="text-[11px] text-[var(--muted)] truncate">{admin?.email || "admin@staffadmin.id"}</p>
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 border border-emerald-200">
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               {admin?.role || "Staff Admin Operasional"}
             </span>
@@ -94,7 +94,7 @@ export function AdminMenu({ admin }: { admin: AdminProfileData | null }) {
             <Link
               href="/admin?tab=profile"
               onClick={() => setDropdownOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[var(--ink)] hover:bg-gray-50 transition"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[var(--ink)] hover:bg-gray-50 dark:hover:bg-slate-800 transition"
             >
               <svg className="h-3.5 w-3.5 text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />

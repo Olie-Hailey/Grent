@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { getCustomerSession } from "@/lib/auth";
 import { formatIDR } from "@/lib/utils";
 import { PhoneImage } from "@/components/PhoneImage";
+import { OrderStatusStepper } from "@/components/OrderStatusStepper";
+import { OrderCardActions } from "@/components/OrderCardActions";
+import { expireOverdueRentals } from "@/lib/rental-lifecycle";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +22,11 @@ export default async function PesananSayaPage() {
     redirect("/login?next=/pesanan-saya");
   }
 
+  await expireOverdueRentals();
+
   const rentals = await prisma.rental.findMany({
     where: { customerEmail: customer.email },
-    include: { phone: true },
+    include: { gadget: true },
     orderBy: { createdAt: "desc" },
   });
 
@@ -30,14 +35,11 @@ export default async function PesananSayaPage() {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--line)] pb-6 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-[var(--line)] bg-white/85 backdrop-blur-sm p-6 shadow-[0_4px_20px_rgba(15,23,42,0.03)] mb-6">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">
-            Akun Pelanggan Terverifikasi
-          </span>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--ink)] mt-1.5">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--ink)]">
             Pesanan &amp; Riwayat Sewa Saya
           </h1>
           <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
@@ -96,7 +98,7 @@ export default async function PesananSayaPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {rentals.map((rental) => {
+          {rentals.map((rental, idx) => {
             const startDate = new Date(rental.startDate);
             const endDate = new Date(rental.endDate);
             const now = new Date();
@@ -106,65 +108,66 @@ export default async function PesananSayaPage() {
             const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
             let statusLabel = "Menunggu Konfirmasi";
-            let statusBadge = "bg-amber-100 text-amber-800";
+            let statusBadge = "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800";
 
             if (rental.status === "APPROVED") {
               statusLabel = "Disetujui / Siap Ambil";
-              statusBadge = "bg-emerald-100 text-emerald-800";
+              statusBadge = "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
             } else if (rental.status === "ACTIVE") {
               statusLabel = "Sedang Digunakan";
-              statusBadge = "bg-indigo-100 text-indigo-800";
+              statusBadge = "bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800";
             } else if (rental.status === "COMPLETED") {
               statusLabel = "Selesai (Sudah Dikembalikan)";
-              statusBadge = "bg-slate-100 text-slate-700";
+              statusBadge = "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700";
             } else if (rental.status === "CANCELLED") {
               statusLabel = "Dibatalkan";
-              statusBadge = "bg-rose-100 text-rose-700";
+              statusBadge = "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800";
             }
 
             return (
               <div
                 key={rental.id}
-                className="bg-white border border-[var(--line)] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-slate-300 transition"
+                style={{ animationDelay: `${Math.min(idx, 6) * 60}ms` }}
+                className="bg-white dark:bg-slate-900 border border-[var(--line)] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition animate-card-stagger space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[var(--line)]/70">
                   <div className="flex items-center gap-3.5">
-                    <div className="h-16 w-16 rounded-xl bg-slate-50 border border-[var(--line)] flex items-center justify-center overflow-hidden shrink-0">
+                    <div className="h-16 w-16 rounded-xl bg-slate-50 dark:bg-slate-800 border border-[var(--line)] flex items-center justify-center overflow-hidden shrink-0">
                       <PhoneImage
-                        imageUrl={rental.phone.imageUrl}
-                        alt={rental.phone.model}
+                        imageUrl={rental.gadget.imageUrl}
+                        alt={rental.gadget.model}
                         className="h-14 object-contain"
                       />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] bg-slate-100 px-2 py-0.5 rounded">
-                          {rental.phone.category || "Gadget"}
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                          {rental.gadget.category || "Gadget"}
                         </span>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusBadge}`}>
                           {statusLabel}
                         </span>
                       </div>
                       <h3 className="font-bold text-base text-[var(--ink)] mt-1">
-                        {rental.phone.model}
+                        {rental.gadget.model}
                       </h3>
                       <p className="text-xs text-[var(--muted)]">
-                        {rental.phone.storage} · {rental.phone.color}
+                        {startDate.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })} – {endDate.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                       </p>
                     </div>
                   </div>
 
                   <div className="sm:text-right">
                     <span className="text-[11px] text-[var(--muted)]">Total Biaya Sewa:</span>
-                    <p className="text-lg font-black text-slate-900 mt-0.5">
+                    <p className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
                       {formatIDR(rental.totalPrice)}
                     </p>
                     <div className="mt-1">
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                           rental.paymentStatus === "PAID"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-amber-50 text-amber-700 border border-amber-200"
+                            ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                            : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
                         }`}
                       >
                         {rental.paymentMethod || "CASH"} — {rental.paymentStatus === "PAID" ? "Lunas" : "Belum Bayar di Kasir"}
@@ -173,14 +176,17 @@ export default async function PesananSayaPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[var(--muted)]">
+                {/* Progress Stepper 4 Tahap */}
+                <OrderStatusStepper status={rental.status} />
+
+                <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[var(--muted)] items-center">
                   <div>
                     <span className="font-semibold text-[var(--ink)] block">Periode Sewa:</span>
                     <p className="mt-0.5">
                       {startDate.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })} –{" "}
                       {endDate.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                     </p>
-                    <p className="text-[11px] text-emerald-700 font-medium">
+                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
                       Paket: {rental.rentalPackage || "HARIAN"}
                     </p>
                   </div>
@@ -193,25 +199,22 @@ export default async function PesananSayaPage() {
                         : "Ambil Sendiri di Toko (Pickup)"}
                     </p>
                     {rental.status === "ACTIVE" && (
-                      <p className="mt-1 text-[11px] font-bold text-indigo-700">
+                      <p className="mt-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-400">
                         {daysLeft > 0 ? `Sisa Waktu Sewa: ${daysLeft} Hari Lagi` : "Masa Sewa Berakhir Hari Ini"}
                       </p>
                     )}
                   </div>
 
-                  <div className="sm:text-right flex sm:flex-col justify-end items-end gap-2 pt-2 sm:pt-0">
-                    <Link
-                      href={`/invoice/${rental.id}`}
-                      className="px-4 py-2 border border-slate-300 hover:border-slate-800 text-[var(--ink)] text-xs font-bold rounded-xl transition inline-flex items-center gap-1.5 shadow-2xs"
-                    >
-                      <span>Lihat Lembar Invoice</span>
-                      <span>↗</span>
-                    </Link>
-                  </div>
+                  <OrderCardActions
+                    rentalId={rental.id}
+                    rentalModel={rental.gadget.model}
+                    status={rental.status}
+                    invoiceUrl={`/invoice/${rental.id}`}
+                  />
                 </div>
 
                 {rental.notes && (
-                  <div className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 italic">
+                  <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 italic">
                     Catatan: {rental.notes}
                   </div>
                 )}

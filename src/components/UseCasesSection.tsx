@@ -1,42 +1,44 @@
 
+import { WhatsAppButton } from "@/components/WhatsAppButton";
+
 const useCases = [
   {
-    icon: "🎤",
+    category: "Seminar",
     title: "Seminar & Presentasi",
     desc: "Butuh unit laptop atau iPad untuk pemateri dan registrasi peserta seminar.",
   },
   {
-    icon: "🏢",
+    category: "Bisnis",
     title: "Kebutuhan Kantor",
     desc: "Laptop cadangan untuk karyawan magang, proyek freelance, atau audit kantor.",
   },
   {
-    icon: "🎪",
+    category: "Event",
     title: "Pameran & Event Expo",
     desc: "Sewa gadget untuk booth pameran, display interaktif, dan demo produk.",
   },
   {
-    icon: "🎓",
+    category: "Akademik",
     title: "Kuliah & Ujian",
     desc: "Sewa harian atau mingguan untuk sidang skripsi, ujian online, dan tugas kuliah.",
   },
   {
-    icon: "🚨",
+    category: "Darurat",
     title: "Gadget Darurat",
     desc: "Solusi cepat saat perangkat utama rusak atau sedang masuk tempat servis.",
   },
   {
-    icon: "✈️",
+    category: "Kreatif",
     title: "Liburan & Foto Konten",
     desc: "Sewa iPhone 16 Pro / S24 Ultra untuk hasil foto dan video konser/liburan terbaik.",
   },
   {
-    icon: "⚡",
+    category: "Performa",
     title: "Gaming & Kompetisi",
     desc: "Laptop gaming spek tinggi (ROG/RTX) siap pakai untuk turnamen atau rendering.",
   },
   {
-    icon: "🏠",
+    category: "WFH",
     title: "Work From Home (WFH)",
     desc: "Paket bulanan super hemat untuk kerja remote tanpa perlu keluar modal beli baru.",
   },
@@ -44,16 +46,16 @@ const useCases = [
 
 export function UseCasesSection() {
   return (
-    <section className="my-16 border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
+    <section className="my-16 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
       <div className="mb-8 text-center max-w-2xl mx-auto">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
           Solusi Fleksibel
         </p>
-        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl sm:text-3xl text-[var(--ink)]">
+        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
           Butuh Gadget untuk Kebutuhan Apa?
         </h2>
         <p className="mt-2 text-sm sm:text-base text-[var(--muted)]">
-          Grent siap melayani kebutuhan sewa personal, mahasiswa, profesional, hingga instansi & perusahaan.
+          Grent siap melayani kebutuhan sewa personal, mahasiswa, profesional, hingga instansi &amp; perusahaan.
         </p>
       </div>
 
@@ -61,13 +63,15 @@ export function UseCasesSection() {
         {useCases.map((item, idx) => (
           <div
             key={idx}
-            className="flex flex-col rounded-none border border-[var(--line)] bg-[#fafbfc] p-5 transition hover:border-[var(--accent)] hover:bg-white"
+            className="card-hover flex flex-col rounded-2xl border border-[var(--line)] bg-slate-50/70 p-5 hover:bg-white"
           >
-            <span className="text-3xl mb-3">{item.icon}</span>
+            <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 px-2.5 py-1 rounded-lg mb-3 w-fit">
+              {item.category}
+            </span>
             <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)]">
               {item.title}
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
               {item.desc}
             </p>
           </div>
@@ -78,14 +82,11 @@ export function UseCasesSection() {
         <p className="text-[var(--muted)]">
           Butuh sewa banyak unit untuk korporat atau event skala besar?
         </p>
-        <a
-          href="https://wa.me/62895622996629?text=Halo%20Admin%20Grent%2C%20saya%20mau%20tanya%20penawaran%20sewa%20banyak%20unit%20(Corporate%20%2F%20Event)"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1"
+        <WhatsAppButton
+          className="font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
           Minta Penawaran Khusus Corporate →
-        </a>
+        </WhatsAppButton>
       </div>
     </section>
   );

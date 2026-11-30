@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grent — Sewa Laptop, iPhone &amp; iPad Harian di Depok &amp; Jabodetabek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+          },
+          colors: {
+            ink: 'var(--ink)',
+            muted: 'var(--muted)',
+            line: 'var(--line)',
+            accent: 'var(--accent)',
+            cta: 'var(--cta)',
+            surface: 'var(--surface)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0d9488;
+      --cta: #0f172a;
+    }
+
+    html.dark {
+      --background: #090d16;
+      --foreground: #f1f5f9;
+      --surface: #111827;
+      --surface-soft: #1a2335;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #233146;
+      --accent: #14b8a6;
+      --cta: #0d9488;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(13, 148, 136, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.05), transparent 35%),
+        linear-gradient(180deg, var(--background) 0%, var(--surface-soft) 100%);
+      color: var(--foreground);
+      min-height: 100vh;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    html.dark body {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(20, 184, 166, 0.12), transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.08), transparent 40%),
+        linear-gradient(180deg, #090d16 0%, #0d131f 100%);
+    }
+
+    html.dark .skeleton-shimmer {
+      background: linear-gradient(90deg, #1e293b 0%, #334155 40%, #475569 50%, #334155 60%, #1e293b 100%);
+      background-size: 200% 100%;
+    }
+
+    html.dark .card-hover:hover {
+      box-shadow: 0 22px 40px -20px rgba(20, 184, 166, 0.35), 0 10px 20px -15px rgba(0, 0, 0, 0.4);
+      border-color: rgba(20, 184, 166, 0.6);
+    }
+
+    @keyframes cardStaggerIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-stagger {
+      animation: cardStaggerIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    a, button, input, select, textarea {
+      transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+      transition-duration: 220ms;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-sheen {
+      position: relative;
+      overflow: hidden;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+
+    .btn-sheen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+      transform: translateX(-160%) skewX(-18deg);
+      transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .btn-sheen:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(13, 148, 136, 0.45);
+    }
+
+    .btn-sheen:hover:not(:disabled)::after {
+      transform: translateX(300%) skewX(-18deg);
+    }
+
+    .btn-sheen:active:not(:disabled),
+    .btn-tactile:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-tactile:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 18px -12px rgba(15, 23, 42, 0.2);
+    }
+
+    .card-hover {
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms ease, box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-6px);
+      border-color: rgba(13, 148, 136, 0.55);
+      box-shadow: 0 22px 40px -20px rgba(13, 148, 136, 0.22), 0 10px 20px -15px rgba(15, 23, 42, 0.12);
+    }
+
+    @keyframes shimmerSweep {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 40%, #f8fafc 50%, #f1f5f9 60%, #e2e8f0 100%);
+      background-size: 200% 100%;
+      animation: shimmerSweep 1.5s infinite linear;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-modal {
+      animation: modalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pricePop {
+      0% { opacity: 0.55; transform: translateY(5px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-price-pop {
+      animation: pricePop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes checkDraw {
+      0% { stroke-dasharray: 44; stroke-dashoffset: 44; }
+      100% { stroke-dasharray: 44; stroke-dashoffset: 0; }
+    }
+    .animate-check-draw {
+      stroke-dasharray: 44;
+      stroke-dashoffset: 44;
+      animation: checkDraw 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-price-pop, .animate-check-draw, .animate-fade-up, .animate-modal, .animate-card-stagger { animation: none !important; }
+      .scroll-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      .print-card { border: 1px solid #e2e8f0 !important; box-shadow: none !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
+    }
+
+    /* ======================================================== */
+    /* DARK MODE COMPREHENSIVE SURFACES & CONTRAST (PROTOTYPE)  */
+    /* ======================================================== */
+    html.dark header {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      border-color: rgba(35, 49, 70, 0.8) !important;
+    }
+
+    html.dark [class*="bg-white/"] {
+      background-color: rgba(17, 24, 39, 0.92) !important;
+      border-color: #233146 !important;
+    }
+
+    html.dark .bg-white:not([data-light-surface], [data-light-surface] *) {
+      background-color: #111827 !important;
+      border-color: #233146 !important;
+    }
+
+    html.dark [class*="bg-slate-50"] {
+      background-color: #1a2335 !important;
+      border-color: #233146 !important;
+    }
+
+    html.dark [class*="bg-slate-100"] {
+      background-color: #1f293d !important;
+      border-color: #2a3b53 !important;
+    }
+
+    html.dark .border-line,
+    html.dark [class*="border-slate-200"],
+    html.dark [class*="border-gray-200"],
+    html.dark [class*="border-gray-100"],
+    html.dark [class*="border-slate-100"] {
+      border-color: #233146 !important;
+    }
+
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+
+    /* Input, Select, Textarea */
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #233146 !important;
+    }
+
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+
+    /* Badges & Soft Colors */
+    html.dark .bg-emerald-50,
+    html.dark [class*="bg-emerald-50"],
+    html.dark .bg-emerald-100 {
+      background-color: rgba(6, 78, 59, 0.45) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-800,
+    html.dark .text-emerald-900 {
+      color: #6ee7b7 !important;
+    }
+
+    html.dark .bg-amber-50,
+    html.dark [class*="bg-amber-50"],
+    html.dark .bg-amber-100 {
+      background-color: rgba(120, 53, 15, 0.45) !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.dark .text-amber-700,
+    html.dark .text-amber-800,
+    html.dark .text-amber-900 {
+      color: #fcd34d !important;
+    }
+
+    html.dark .bg-rose-50,
+    html.dark [class*="bg-rose-50"],
+    html.dark .bg-red-50,
+    html.dark .bg-rose-100 {
+      background-color: rgba(136, 19, 55, 0.45) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    html.dark .text-rose-600,
+    html.dark .text-rose-700,
+    html.dark .text-rose-800,
+    html.dark .text-red-700,
+    html.dark .text-red-800,
+    html.dark .text-red-900 {
+      color: #fda4af !important;
+    }
+
+    html.dark .bg-indigo-50,
+    html.dark [class*="bg-indigo-50"],
+    html.dark .bg-blue-50,
+    html.dark [class*="bg-blue-50"],
+    html.dark .bg-blue-100,
+    html.dark .bg-purple-50 {
+      background-color: rgba(30, 58, 138, 0.45) !important;
+      border-color: rgba(99, 102, 241, 0.35) !important;
+    }
+    html.dark .text-indigo-600,
+    html.dark .text-indigo-700,
+    html.dark .text-blue-700,
+    html.dark .text-purple-700 {
+      color: #93c5fd !important;
+    }
+
+    /* Active Rental Banner Dark Mode Perfection */
+    html.dark #active-rental-banner {
+      background-color: #111827 !important;
+      border-color: #233146 !important;
+    }
+    html.dark #active-rental-banner > div {
+      background: linear-gradient(to right, rgba(6, 78, 59, 0.42), #111827 45%, #111827 100%) !important;
+      border-color: #233146 !important;
+    }
+    html.dark #active-rental-banner .text-emerald-900,
+    html.dark #active-rental-banner #live-rental-tick {
+      color: #a7f3d0 !important;
+      background-color: rgba(6, 78, 59, 0.8) !important;
+      border-color: rgba(16, 185, 129, 0.5) !important;
+    }
+    html.dark #active-rental-banner button.bg-white,
+    html.dark #active-rental-banner button[class*="bg-white"] {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    html.dark #active-rental-banner button.bg-white:hover,
+    html.dark #active-rental-banner button[class*="bg-white"]:hover {
+      background-color: #2a3b53 !important;
+      color: #ffffff !important;
+    }
+
+    /* Buttons with bg-ink: in dark mode, switch to vibrant CTA with white text */
+    html.dark .bg-ink {
+      background-color: var(--cta) !important;
+      color: #ffffff !important;
+    }
+
+    /* Active nav pill & Segmented Nav Container */
+    html.dark #main-nav-pills {
+      background-color: rgba(15, 23, 42, 0.85) !important;
+      border-color: #1e293b !important;
+    }
+
+    html.dark #nav-sliding-pill {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+
+    html.dark .nav-pill-active {
+      color: #f1f5f9 !important;
+    }
+
+    html.dark #nav-customer-menu > button {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+
+    html.dark #user-dropdown-panel {
+      background-color: #111827 !important;
+      border-color: #233146 !important;
+    }
+    html.dark #user-dropdown-panel button:hover {
+      background-color: #1e293b !important;
+    }
+
+    /* Secondary buttons like 'Tanya Admin via WhatsApp' or 'Batal' */
+    html.dark .btn-tactile.bg-white,
+    html.dark .btn-tactile[class*="bg-slate-50"] {
+      background-color: #1a2335 !important;
+      color: #f1f5f9 !important;
+      border-color: #233146 !important;
+    }
+    html.dark .btn-tactile.bg-white:hover,
+    html.dark .btn-tactile[class*="bg-slate-50"]:hover {
+      background-color: #222f46 !important;
+      border-color: #3b82f6 !important;
+    }
+
+    /* Hover states for interactive surfaces */
+    html.dark [class*="hover:bg-white"]:hover,
+    html.dark .hover\:bg-white:hover,
+    html.dark [class*="hover:bg-slate-50"]:hover,
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark [class*="hover:bg-slate-100"]:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark [class*="hover:bg-gray-50"]:hover,
+    html.dark .hover\:bg-gray-50:hover {
+      background-color: #1e293b !important;
+    }
+
+    /* Preserve clean white stage on official gadget studio photos & QRIS SVG */
+    [data-light-surface="true"],
+    [data-light-surface="true"] * {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    /* Preserve clean white card on printable invoice */
+    @media print {
+      html.dark body { background: #ffffff !important; color: #000000 !important; }
+      html.dark .print-card,
+      html.dark .print-card * { background-color: #ffffff !important; color: #000000 !important; border-color: #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans text-ink selection:bg-teal-500/15">
+  <!-- TOP SCROLL PROGRESS BAR -->
+  <div aria-hidden="true" class="no-print fixed top-0 left-0 right-0 z-50 h-[2.5px] pointer-events-none">
+    <div id="scroll-progress-bar" class="h-full bg-accent origin-left transition-transform duration-75" style="transform: scaleX(0);"></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- NAVBAR UTAMA                                                 -->
+  <!-- ============================================================ -->
+  <header class="no-print sticky top-0 z-40 border-b border-line/80 bg-white/85 backdrop-blur-xl shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 group shrink-0 text-left">
+        <div class="relative h-9 w-9 overflow-hidden rounded-xl bg-[#0f172a] shadow-xs border border-line flex items-center justify-center transition duration-200 group-hover:scale-105 group-hover:border-emerald-300">
+          <img src="public/logo.png" alt="Grent Logo" class="h-full w-full object-contain p-0.5 bg-white" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span style="display:none;" class="h-full w-full items-center justify-center text-emerald-400 font-black text-lg">G</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="tracking-tight text-xl sm:text-2xl font-black text-ink">Grent</span>
+          <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-md">
+            Gadget
+          </span>
+        </div>
+      </button>
+
+      <!-- Segmented Pill Nav Links -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <nav class="relative hidden md:flex items-center gap-1 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 p-1 border border-slate-200/70 dark:border-slate-700/60" id="main-nav-pills">
+          <span id="nav-sliding-pill" aria-hidden="true" class="pointer-events-none absolute top-1 bottom-1 rounded-lg bg-white shadow-xs border border-slate-200/80 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" style="left:4px;width:0;opacity:0;"></span>
+          <button onclick="navigate('home')" data-nav="home" class="relative z-10 nav-pill px-3 py-1.5 text-xs sm:text-sm rounded-lg whitespace-nowrap">Beranda</button>
+          <button onclick="navigate('catalog')" data-nav="catalog" class="relative z-10 nav-pill px-3 py-1.5 text-xs sm:text-sm rounded-lg whitespace-nowrap">Katalog</button>
+          <button onclick="navigate('orders')" id="nav-orders-btn" data-nav="orders" class="hidden relative z-10 nav-pill px-3 py-1.5 text-xs sm:text-sm rounded-lg whitespace-nowrap">Pesanan Saya</button>
+          <button onclick="scrollToHomeSection('promo')" data-nav="promo" class="relative z-10 nav-pill px-3 py-1.5 text-xs sm:text-sm rounded-lg whitespace-nowrap">Promo</button>
+          <button onclick="scrollToHomeSection('cara-sewa')" data-nav="cara-sewa" class="relative z-10 nav-pill px-3 py-1.5 text-xs sm:text-sm rounded-lg whitespace-nowrap">Cara Sewa</button>
+        </nav>
+
+        <!-- Dark Mode Toggle Button -->
+        <button id="proto-theme-toggle" onclick="toggleProtoTheme()" type="button" aria-label="Ganti Tema" class="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-white dark:bg-slate-800 text-ink hover:border-slate-400 shadow-2xs transition cursor-pointer">
+          <svg id="proto-theme-sun" class="hidden h-4 w-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="proto-theme-moon" class="h-4 w-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <!-- Auth Button (Guest) -->
+        <button id="nav-login-btn" onclick="navigate('login')" class="px-4 py-2 text-xs sm:text-sm rounded-xl bg-[var(--cta)] text-white hover:opacity-90 shadow-xs font-semibold active:scale-[0.98]">
+          Masuk
+        </button>
+
+        <!-- Customer Menu Dropdown -->
+        <div id="nav-customer-menu" class="hidden relative">
+          <button onclick="toggleUserDropdown()" class="flex items-center gap-2 rounded-full border border-line bg-white p-1 pr-2.5 text-xs font-semibold text-ink shadow-xs hover:border-slate-400">
+            <span id="nav-user-avatar" class="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">RE</span>
+            <span id="nav-user-firstname" class="max-w-[90px] truncate font-bold">Rafi</span>
+            <svg class="h-3 w-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <div id="user-dropdown-panel" class="hidden absolute right-0 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-xl z-50 animate-modal">
+            <div class="px-3 py-2 border-b border-slate-100">
+              <p id="dd-user-name" class="text-xs font-bold text-ink truncate">Rafi Erbakti</p>
+              <p id="dd-user-email" class="text-[11px] text-muted truncate">rafi.erbakti@example.com</p>
+              <span id="dd-user-badge" class="mt-1.5 inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                Akun Terverifikasi
+              </span>
+            </div>
+            <div class="py-1 text-xs">
+              <button onclick="closeDropdown(); navigate('orders')" class="w-full flex items-center gap-2 rounded-lg px-3 py-2 font-semibold text-ink hover:bg-slate-50 text-left">
+                <span>Pesanan Saya</span>
+              </button>
+              <button onclick="closeDropdown(); navigate('profile')" class="w-full flex items-center gap-2 rounded-lg px-3 py-2 font-medium text-ink hover:bg-slate-50 text-left">
+                <span>Profil &amp; e-KTP</span>
+              </button>
+              <button onclick="closeDropdown(); navigate('catalog')" class="w-full flex items-center gap-2 rounded-lg px-3 py-2 font-medium text-ink hover:bg-slate-50 text-left">
+                <span>Sewa Unit Lain</span>
+              </button>
+            </div>
+            <div class="border-t border-slate-100 pt-1">
+              <button onclick="logoutUser()" class="w-full rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 text-left">
+                Keluar Akun
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Menu -->
+        <div id="nav-admin-menu" class="hidden items-center gap-2">
+          <button onclick="navigate('admin')" class="px-3.5 py-2 text-xs rounded-xl bg-slate-900 text-emerald-400 font-bold hover:bg-slate-800 shadow-xs">
+            Dashboard Admin
+          </button>
+          <button onclick="logoutUser()" class="px-2.5 py-2 text-xs rounded-xl border border-line bg-white text-rose-600 font-semibold hover:bg-rose-50">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- KONTEN UTAMA                                                 -->
+  <!-- ============================================================ -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: BERANDA ==================== -->
+    <section id="view-home" class="view-section mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-10 animate-fade-up">
+      <!-- Hero Card -->
+      <div class="rounded-3xl border border-line bg-white/85 dark:bg-slate-900/90 dark:border-slate-800 backdrop-blur-sm p-6 sm:p-8 lg:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
+        <div class="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          <div>
+            <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-1 text-xs font-semibold text-emerald-900 mb-3.5">
+              <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Buka Setiap Hari · Area Depok &amp; Jabodetabek</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-extrabold tracking-tight text-ink leading-[1.12]">
+              Sewa Gadget Cepat, Hemat &amp; Nggak Ribet.
+            </h1>
+
+            <p class="mt-3.5 text-sm sm:text-base leading-relaxed text-muted max-w-xl">
+              Lagi butuh MacBook buat nugas, iPhone buat konser, atau iPad buat presentasi? Di Grent, semua unit bersih, baterainya sehat, dan tinggal pakai. Bisa sewa harian, mingguan, sampai bulanan!
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3.5">
+              <button onclick="navigate('catalog')" class="btn-sheen group inline-flex items-center gap-1.5 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-accent">
+                <span>Lihat Katalog Gadget</span>
+                <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+              </button>
+              <button type="button" onclick="openWhatsAppNotice()" class="btn-tactile rounded-xl border border-line bg-white dark:bg-slate-800 px-5 py-3 text-sm font-bold text-ink shadow-2xs hover:border-accent hover:text-accent cursor-pointer">
+                Tanya Admin via WhatsApp
+              </button>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-4 sm:gap-5 text-xs font-medium text-muted">
+              <span class="flex items-center gap-1.5"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100 text-[10px] text-emerald-700 font-bold">✓</span> Unit Bersih &amp; Terawat</span>
+              <span class="flex items-center gap-1.5"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100 text-[10px] text-emerald-700 font-bold">✓</span> Syarat Nggak Ribet</span>
+              <span class="flex items-center gap-1.5"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100 text-[10px] text-emerald-700 font-bold">✓</span> Bisa Diantar ke Kos/Rumah</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-slate-50/70 dark:bg-slate-850 dark:bg-slate-800/80 dark:border-slate-800 p-5 shadow-xs space-y-3.5">
+            <div class="border-b border-line pb-3 flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-accent">Udah Terbukti</span>
+                <h3 class="text-lg font-bold text-ink mt-0.5">Kenapa Sewa di Grent?</h3>
+              </div>
+              <span class="rounded-full bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300 px-2.5 py-1 text-[10px] font-bold">1.200+ Penyewa</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-center">
+              <div class="rounded-xl border border-line bg-white dark:bg-slate-900 p-3 shadow-2xs">
+                <p class="text-xl font-extrabold text-ink">Grade A</p>
+                <p class="text-[11px] font-medium text-muted mt-0.5">Unit Lolos QC &amp; Cek Fisik</p>
+              </div>
+              <div class="rounded-xl border border-line bg-white dark:bg-slate-900 p-3 shadow-2xs">
+                <p class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">10 Menit</p>
+                <p class="text-[11px] font-medium text-muted mt-0.5">Langsung Bawa Pulang</p>
+              </div>
+              <div class="rounded-xl border border-line bg-white dark:bg-slate-900 p-3 shadow-2xs">
+                <p class="text-xl font-extrabold text-ink">38 Unit</p>
+                <p class="text-[11px] font-medium text-muted mt-0.5">Ready Hari Ini</p>
+              </div>
+              <div class="rounded-xl border border-line bg-white dark:bg-slate-900 p-3 shadow-2xs">
+                <p class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">100%</p>
+                <p class="text-[11px] font-medium text-muted mt-0.5">Deposit Balik Utuh</p>
+              </div>
+            </div>
+            <button onclick="navigate('catalog')" class="w-full rounded-xl text-center bg-white dark:bg-slate-800 border border-line py-2.5 text-xs font-bold text-ink hover:bg-ink hover:text-white hover:border-ink transition-all">
+              Cek Unit yang Lagi Kosong →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Status Sewa Berjalan (Realtime Countdown) -->
+      <div id="active-rental-banner" class="rounded-2xl border border-line bg-white dark:bg-slate-900 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden"></div>
+
+      <!-- Section Promo -->
+      <section id="promo" class="scroll-mt-24 scroll-reveal">
+        <div class="mb-8 text-center max-w-xl mx-auto">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-accent">Biar Makin Hemat</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-ink">Paket Sewa &amp; Promo Spesial</h2>
+          <p class="mt-2 text-sm text-muted">Makin lama kamu sewa, makin gede juga potongan harganya!</p>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="card-hover flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-2xs">
+            <div>
+              <span class="inline-block bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg mb-3">HEMAT 15%</span>
+              <h3 class="text-lg font-bold text-ink">Paket Mingguan</h3>
+              <p class="mt-2 text-xs leading-relaxed text-muted">Sewa minimal 7 hari langsung dapet potongan 15%. Pas banget buat liburan, tugas lapangan, atau acara seminggu.</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-line/70">
+              <button onclick="navigate('catalog')" class="text-xs font-bold text-accent hover:underline">Cari Unit Mingguan →</button>
+            </div>
+          </div>
+
+          <div class="card-hover flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-2xs">
+            <div>
+              <span class="inline-block bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg mb-3">HEMAT S/D 35%</span>
+              <h3 class="text-lg font-bold text-ink">Paket Bulanan (WFH)</h3>
+              <p class="mt-2 text-xs leading-relaxed text-muted">Sewa 30 hari ke atas harganya jauh lebih miring. Kalau ada kendala unit, langsung kita ganti unit baru gratis!</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-line/70">
+              <button onclick="navigate('catalog')" class="text-xs font-bold text-accent hover:underline">Cari Unit Bulanan →</button>
+            </div>
+          </div>
+
+          <div class="card-hover flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-2xs">
+            <div>
+              <span class="inline-block bg-amber-50 border border-amber-200/70 text-amber-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg mb-3">GRATIS ONGKIR</span>
+              <h3 class="text-lg font-bold text-ink">Free Antar-Jemput</h3>
+              <p class="mt-2 text-xs leading-relaxed text-muted">Sewa minimal 3 hari khusus area Depok &amp; sekitarnya, kurir kita langsung anter dan jemput ke tempat kamu tanpa ongkir.</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-line/70">
+              <button onclick="navigate('catalog')" class="text-xs font-bold text-accent hover:underline">Lihat Unitnya →</button>
+            </div>
+          </div>
+
+          <div class="card-hover flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-2xs">
+            <div>
+              <span class="inline-block bg-purple-50 border border-purple-200/70 text-purple-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg mb-3">HARGA KHUSUS</span>
+              <h3 class="text-lg font-bold text-ink">Sewa Banyak (Event)</h3>
+              <p class="mt-2 text-xs leading-relaxed text-muted">Butuh 5 sampai 50+ laptop atau iPad buat acara kantor, seminar, atau expo? Chat aja buat dapetin harga grosir.</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-line/70">
+              <button type="button" onclick="openWhatsAppNotice()" class="text-xs font-bold text-accent hover:underline cursor-pointer">Chat Admin WA →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Kategori -->
+      <section class="scroll-reveal">
+        <div class="mb-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-accent">Pilih Kategori</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-ink mt-1">Lagi Cari Gadget Apa?</h2>
+          </div>
+          <button onclick="navigate('catalog')" class="text-xs sm:text-sm font-bold text-muted hover:text-accent">Lihat Semua →</button>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <button onclick="filterCatalogAndGo('Laptop')" class="card-hover text-left group rounded-2xl border border-line bg-white p-6 shadow-2xs">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-lg mb-3 inline-block">Laptop</span>
+            <h3 class="text-lg font-bold text-ink group-hover:text-accent">Laptop &amp; MacBook</h3>
+            <p class="mt-1 text-xs leading-relaxed text-muted">MacBook Pro, MacBook Air, ThinkPad, ASUS ROG</p>
+            <p class="mt-4 text-xs font-bold text-accent inline-flex items-center gap-1"><span>Mulai Rp 100.000 /hari</span><span class="transition-transform duration-200 group-hover:translate-x-1">→</span></p>
+          </button>
+
+          <button onclick="filterCatalogAndGo('Smartphone')" class="card-hover text-left group rounded-2xl border border-line bg-white p-6 shadow-2xs">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-lg mb-3 inline-block">Smartphone</span>
+            <h3 class="text-lg font-bold text-ink group-hover:text-accent">iPhone &amp; Flagship</h3>
+            <p class="mt-1 text-xs leading-relaxed text-muted">iPhone 16 Pro Max, iPhone 15, Galaxy S24 Ultra</p>
+            <p class="mt-4 text-xs font-bold text-accent inline-flex items-center gap-1"><span>Mulai Rp 85.000 /hari</span><span class="transition-transform duration-200 group-hover:translate-x-1">→</span></p>
+          </button>
+
+          <button onclick="filterCatalogAndGo('Tablet')" class="card-hover text-left group rounded-2xl border border-line bg-white p-6 shadow-2xs">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-lg mb-3 inline-block">Tablet</span>
+            <h3 class="text-lg font-bold text-ink group-hover:text-accent">iPad &amp; Tablet</h3>
+            <p class="mt-1 text-xs leading-relaxed text-muted">iPad Pro 11 M4, iPad Air 5 + Apple Pencil</p>
+            <p class="mt-4 text-xs font-bold text-accent inline-flex items-center gap-1"><span>Mulai Rp 90.000 /hari</span><span class="transition-transform duration-200 group-hover:translate-x-1">→</span></p>
+          </button>
+
+          <button onclick="filterCatalogAndGo('')" class="card-hover text-left group rounded-2xl border border-line bg-white p-6 shadow-2xs">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-lg mb-3 inline-block">Semua</span>
+            <h3 class="text-lg font-bold text-ink group-hover:text-accent">Semua Unit Ready</h3>
+            <p class="mt-1 text-xs leading-relaxed text-muted">Cek semua stok yang kosong beserta diskon paket</p>
+            <p class="mt-4 text-xs font-bold text-accent inline-flex items-center gap-1"><span>Buka Katalog</span><span class="transition-transform duration-200 group-hover:translate-x-1">→</span></p>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section Rekomendasi Terpopuler -->
+      <section class="scroll-reveal rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-accent">Paling Laris</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-ink mt-1">Unit yang Paling Sering Disewa</h2>
+            <p class="mt-1 text-sm text-muted">Favorit buat sidang skripsi, kerja remote, sampai foto-foto konser.</p>
+          </div>
+          <button onclick="navigate('catalog')" class="btn-sheen group inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-accent">
+            <span>Lihat Semua 10 Unit</span>
+            <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+          </button>
+        </div>
+        <div id="home-featured-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+
+      <!-- Section Cara Sewa -->
+      <section id="cara-sewa" class="scroll-mt-24 scroll-reveal">
+        <div class="rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
+          <div class="mb-10 text-center max-w-xl mx-auto">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-accent">Gampang Banget</p>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-ink">Cara Sewa Gadget di Grent</h2>
+            <p class="mt-2 text-sm text-muted">Cuma 5 langkah singkat, gadget langsung siap kamu pakai.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-5 text-xs">
+            <div class="rounded-2xl border border-line bg-slate-50/60 p-5 hover:-translate-y-1 hover:border-accent/60 hover:bg-white hover:shadow-md transition-all">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-xs font-extrabold text-white mb-3.5">1</span>
+              <h3 class="text-sm font-bold text-ink">Pilih Gadgetnya</h3>
+              <p class="mt-1.5 text-muted leading-relaxed">Cari laptop, HP, atau iPad yang pas sama kebutuhan kamu.</p>
+            </div>
+            <div class="rounded-2xl border border-line bg-slate-50/60 p-5 hover:-translate-y-1 hover:border-accent/60 hover:bg-white hover:shadow-md transition-all">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-xs font-extrabold text-white mb-3.5">2</span>
+              <h3 class="text-sm font-bold text-ink">Tentukan Tanggal</h3>
+              <p class="mt-1.5 text-muted leading-relaxed">Pilih tanggal pakai. Makin lama sewanya, diskonnya otomatis makin gede!</p>
+            </div>
+            <div class="rounded-2xl border border-line bg-slate-50/60 p-5 hover:-translate-y-1 hover:border-accent/60 hover:bg-white hover:shadow-md transition-all">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-xs font-extrabold text-white mb-3.5">3</span>
+              <h3 class="text-sm font-bold text-ink">Login &amp; Bayar</h3>
+              <p class="mt-1.5 text-muted leading-relaxed">Masuk pakai Google dan pilih mau bayar pakai QRIS atau Cash di toko.</p>
+            </div>
+            <div class="rounded-2xl border border-line bg-slate-50/60 p-5 hover:-translate-y-1 hover:border-accent/60 hover:bg-white hover:shadow-md transition-all">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-xs font-extrabold text-white mb-3.5">4</span>
+              <h3 class="text-sm font-bold text-ink">Ambil / Diantar</h3>
+              <p class="mt-1.5 text-muted leading-relaxed">Tinggal ambil di toko Margonda Depok atau dianterin kurir kami.</p>
+            </div>
+            <div class="rounded-2xl border border-line bg-slate-50/60 p-5 hover:-translate-y-1 hover:border-accent/60 hover:bg-white hover:shadow-md transition-all">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-xs font-extrabold text-white mb-3.5">5</span>
+              <h3 class="text-sm font-bold text-ink">Balikin &amp; Beres</h3>
+              <p class="mt-1.5 text-muted leading-relaxed">Balikin unit tepat waktu, uang deposit langsung balik utuh 100%.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section FAQ Accordion Smooth -->
+      <section class="rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
+        <div class="mb-10 text-center max-w-xl mx-auto">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-accent">Tanya Jawab</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-ink">Yang Sering Ditanyain Customer</h2>
+          <p class="mt-2 text-sm text-muted">Masih bingung soal cara sewanya? Cek jawaban di bawah ini ya.</p>
+        </div>
+        <div id="faq-container" class="max-w-3xl mx-auto space-y-3"></div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: KATALOG GADGET ==================== -->
+    <section id="view-catalog" class="hidden view-section mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8 animate-fade-up">
+      <!-- Header Bar Rapi 1 Baris dengan Tombol Back di Kiri -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigate('home')" class="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-line bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-muted shadow-2xs hover:text-ink hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
+          ← Kembali ke beranda
+        </button>
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-muted">
+          Eksplorasi unit laptop, iPhone, dan tablet resmi siap pakai
+        </span>
+      </div>
+
+      <!-- Header Banner Katalog -->
+      <div class="mb-6 rounded-3xl border border-line bg-white/85 dark:bg-slate-900 backdrop-blur-sm p-5 sm:p-6 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-accent mb-1.5">Katalog Lengkap</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-ink">Pilih Gadget yang Kamu Mau</h1>
+          <p class="mt-2 text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">Semua unit udah dicek, baterai aman, dan siap dibawa hari ini.</p>
+        </div>
+      </div>
+
+      <!-- 1-Click Quick Category Pill Tabs (Combo 1) -->
+      <div class="mb-3 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold custom-scrollbar" id="proto-category-pills">
+        <button type="button" onclick="setQuickCategory('')" data-category="" class="btn-tactile shrink-0 px-4 py-2 rounded-xl transition font-bold shadow-2xs border border-line bg-[var(--cta)] text-white">Semua Unit</button>
+        <button type="button" onclick="setQuickCategory('Laptop')" data-category="Laptop" class="btn-tactile shrink-0 px-4 py-2 rounded-xl transition font-semibold shadow-2xs border border-line bg-white dark:bg-slate-800 text-muted hover:text-ink">Laptop &amp; MacBook</button>
+        <button type="button" onclick="setQuickCategory('Smartphone')" data-category="Smartphone" class="btn-tactile shrink-0 px-4 py-2 rounded-xl transition font-semibold shadow-2xs border border-line bg-white dark:bg-slate-800 text-muted hover:text-ink">iPhone &amp; HP</button>
+        <button type="button" onclick="setQuickCategory('Tablet')" data-category="Tablet" class="btn-tactile shrink-0 px-4 py-2 rounded-xl transition font-semibold shadow-2xs border border-line bg-white dark:bg-slate-800 text-muted hover:text-ink">iPad &amp; Tablet</button>
+      </div>
+
+      <!-- Filter Box -->
+      <div class="mb-8 rounded-2xl border border-line bg-white p-4 sm:p-5 shadow-2xs">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-12 items-end">
+          <div class="lg:col-span-4">
+            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Kategori Gadget</label>
+            <select id="filter-category" onchange="renderCatalogGrid(true)" class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-accent shadow-2xs">
+              <option value="">Semua Kategori</option>
+              <option value="Laptop">Laptop &amp; MacBook</option>
+              <option value="Smartphone">iPhone &amp; Smartphone</option>
+              <option value="Tablet">iPad &amp; Tablet</option>
+            </select>
+          </div>
+          <div class="lg:col-span-5">
+            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">Cari Unit / Warna</label>
+            <input id="filter-query" oninput="renderCatalogGrid()" type="text" placeholder="Ketik: MacBook M3, iPad Pro, iPhone 16..." class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-accent shadow-2xs" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center gap-2">
+            <button onclick="resetCatalogFilters()" class="btn-tactile w-full rounded-xl border border-line bg-slate-50 hover:bg-slate-100 py-2.5 px-4 text-xs sm:text-sm font-bold text-ink">
+              Reset Filter
+            </button>
+          </div>
+        </div>
+        <div class="mt-4 pt-3.5 border-t border-line/70 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+          <label class="flex items-center gap-2 cursor-pointer font-medium text-ink">
+            <input id="filter-available" type="checkbox" onchange="renderCatalogGrid(true)" class="accent-accent h-4 w-4 rounded" />
+            <span>Tampilkan yang stoknya lagi ready aja</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-4">
+            <p>Menampilkan <strong id="catalog-count" class="text-ink font-bold">10</strong> pilihan unit</p>
+            <div class="flex items-center gap-2">
+              <label for="filter-sort" class="font-semibold text-muted">Urutkan:</label>
+              <select id="filter-sort" onchange="renderCatalogGrid(true)" class="rounded-lg border border-line bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-ink outline-none focus:border-accent cursor-pointer">
+                <option value="price_desc">Harga Tertinggi</option>
+                <option value="price_asc">Harga Termurah</option>
+                <option value="stock_desc">Stok Terbanyak</option>
+                <option value="name_asc">Nama A–Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: HALAMAN LOGIN MODERN ==================== -->
+    <section id="view-login" class="hidden view-section mx-auto max-w-md px-4 py-10 sm:py-14 animate-fade-up">
+      <div class="text-center mb-6">
+        <div class="inline-flex h-14 w-14 overflow-hidden rounded-2xl bg-slate-900 text-emerald-400 items-center justify-center font-black text-2xl shadow-sm border border-line mb-3">
+          G
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-ink">Masuk ke Grent</h1>
+        <p class="mt-1 text-xs text-muted">Login dulu yuk buat sewa gadget atau pantau pesanan kamu.</p>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-white p-6 shadow-sm space-y-5">
+        <div class="space-y-3">
+          <button onclick="openGooglePickerModal()" class="w-full flex items-center justify-center gap-3 rounded-xl bg-[#252528] hover:bg-[#323338] active:scale-[0.99] py-3 px-4 text-sm font-semibold text-white shadow-sm border border-white/5">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Lanjutkan dengan Google</span>
+          </button>
+
+          <button onclick="loginCustomer('Apple User', 'customer.apple@icloud.com', 'AU')" class="w-full flex items-center justify-center gap-3 rounded-xl bg-[#252528] hover:bg-[#323338] active:scale-[0.99] py-3 px-4 text-sm font-semibold text-white shadow-sm border border-white/5">
+            <svg class="h-5 w-5 shrink-0 fill-current text-white" viewBox="0 0 170 170">
+              <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.69-7.85-11.96-14.42-7.53-11.66-13.06-25.04-16.59-40.14-3.53-15.1-5.3-28.77-5.3-41.01 0-14.15 3.73-25.75 11.2-34.81 7.47-9.06 16.71-13.68 27.72-13.88 4.35 0 9.24 1.13 14.67 3.39 5.43 2.26 9.4 3.44 11.92 3.53 2.12-.1 6.22-1.33 12.3-3.68 6.08-2.36 10.99-3.4 14.73-3.13 11.45.65 20.82 4.96 28.1 12.92-9.98 6.09-14.86 14.54-14.64 25.35.22 8.37 3.45 15.42 9.7 21.16 6.25 5.74 13.78 9.07 22.58 10-1.63 5.01-3.69 10.15-6.18 15.42zm-35.34-106.6c.11-6.85 2.58-13.3 7.42-19.35 4.84-6.05 10.9-10.14 18.17-12.28-.11 6.85-2.69 13.19-7.74 19.03-5.05 5.84-11.02 9.87-17.85 12.6z"/>
+            </svg>
+            <span>Lanjutkan dengan Apple</span>
+          </button>
+
+          <div class="relative flex py-2 items-center">
+            <div class="flex-grow border-t border-line"></div>
+            <span class="flex-shrink mx-4 text-[11px] font-bold text-muted tracking-wider">ATAU</span>
+            <div class="flex-grow border-t border-line"></div>
+          </div>
+
+          <form onsubmit="handleCustomEmailForm(event)" class="space-y-2.5">
+            <input id="login-email-input" type="email" placeholder="Masukkan email kamu" class="w-full rounded-xl border border-line bg-[#191a1d] text-white placeholder-slate-400 px-4 py-3 text-sm outline-none focus:border-accent font-medium" />
+            <button type="submit" class="w-full rounded-xl bg-white text-black py-3 text-sm font-semibold shadow hover:bg-slate-100 border border-slate-200 active:scale-[0.99]">
+              Lanjutkan dengan email
+            </button>
+          </form>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-line/80 p-4 text-xs">
+          <p class="font-bold text-ink mb-2">Enaknya Punya Akun Grent:</p>
+          <div class="space-y-1.5 text-[11px] text-muted">
+            <p>• Data diri kesimpan, jadi sewa berikutnya tinggal klik aja.</p>
+            <p>• Langsung dapet invoice digital &amp; bisa cek sisa waktu sewa.</p>
+            <p>• Aman &amp; terpercaya, deposit kembali 100% pas unit balik.</p>
+          </div>
+        </div>
+
+        <div class="border-t border-line pt-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-muted">Petugas Toko Grent?</span>
+            <button onclick="toggleAdminLoginBox()" class="text-xs font-bold text-accent hover:underline">
+              Masuk Staff Toko →
+            </button>
+          </div>
+
+          <form id="admin-login-box" onsubmit="handleAdminLoginSubmit(event)" class="hidden mt-4 space-y-3 animate-fade-up">
+            <div>
+              <label class="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">Email Staff</label>
+              <input type="text" id="admin-email-input" value="admin@staffadmin.id" class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs outline-none focus:border-accent font-medium" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold uppercase tracking-wider text-muted">Password</label>
+              <input type="password" id="admin-pass-input" value="admin123" class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs outline-none focus:border-accent" />
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-ink py-2.5 text-xs font-bold text-white hover:bg-accent shadow-xs">
+              Masuk Dashboard Toko
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: DETAIL & FORM BOOKING ==================== -->
+    <section id="view-rent" class="hidden view-section mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8 animate-fade-up">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="navigate('catalog')" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-muted shadow-2xs transition hover:text-ink hover:bg-slate-50">
+          ← Balik ke katalog
+        </button>
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-muted">
+          Booking instan · Unit resmi &amp; terverifikasi
+        </span>
+      </div>
+
+      <div class="grid gap-5 lg:grid-cols-[0.88fr_1.12fr] lg:items-start">
+        <!-- Detail Gadget -->
+        <div class="rounded-2xl border border-line bg-white p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div id="rent-unit-thumb" data-light-surface="true" class="h-36 sm:h-40 rounded-xl bg-white border border-slate-200/70 flex flex-col items-center justify-center p-2.5 overflow-hidden relative">
+            <img id="rent-unit-img" src="" alt="" class="max-h-full max-w-full object-contain" onerror="this.style.display='none'; document.getElementById('rent-unit-fallback').style.display='flex';" />
+            <div id="rent-unit-fallback" style="display:none;" class="flex-col items-center justify-center">
+              <span id="rent-unit-category-label" class="text-xs font-bold uppercase tracking-wider text-muted">Unit Gadget</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span id="rent-unit-cat" class="bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 rounded-md">Laptop</span>
+            <span id="rent-unit-stock" class="text-xs font-bold text-emerald-600">Tersedia 3 unit</span>
+          </div>
+
+          <div>
+            <h1 id="rent-unit-model" class="text-xl sm:text-2xl font-extrabold text-ink leading-tight">MacBook Pro 14" M3 Pro</h1>
+            <p id="rent-unit-spec" class="mt-0.5 font-medium text-xs sm:text-sm text-muted">18GB RAM · 512GB SSD · Space Black</p>
+            <p id="rent-unit-desc" class="mt-2 text-xs leading-relaxed text-muted line-clamp-2">Performa kencang buat edit video 4K dan kerjaan berat.</p>
+          </div>
+
+          <div class="rounded-xl border border-line bg-slate-50/80 p-3 text-xs space-y-2">
+            <p class="font-bold text-ink uppercase tracking-wider text-[10px]">Daftar Tarif Sewa Fleksibel:</p>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-lg border border-line/80 bg-white px-2.5 py-2">
+                <p class="text-[10px] text-muted">Harian</p>
+                <strong id="rent-price-daily" class="text-xs font-extrabold text-ink block mt-0.5">Rp 250.000</strong>
+              </div>
+              <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-2 text-emerald-800">
+                <p class="text-[10px]">Mingguan (-15%)</p>
+                <strong id="rent-price-weekly" class="text-xs font-extrabold block mt-0.5">Rp 1.450.000</strong>
+              </div>
+              <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 px-2.5 py-2 text-indigo-800">
+                <p class="text-[10px]">Bulanan (-35%)</p>
+                <strong id="rent-price-monthly" class="text-xs font-extrabold block mt-0.5">Rp 4.500.000</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-line pt-2.5 space-y-2.5 text-[11px] text-muted">
+            <div>
+              <p class="font-bold text-ink mb-1.5">Kondisi Unit &amp; Kelengkapan Box:</p>
+              <div class="flex flex-wrap gap-1.5 mb-1.5">
+                <span class="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-semibold text-emerald-800">Grade A (Fisik Mulus)</span>
+                <span class="rounded-md bg-slate-100 border border-line px-2 py-0.5 font-semibold text-ink">Battery Health &ge; 90%</span>
+                <span class="rounded-md bg-slate-100 border border-line px-2 py-0.5 font-semibold text-ink">Bebas iCloud / MDM</span>
+              </div>
+              <div id="rent-box-inclusions" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 border-t border-line/70 pt-2">
+              <p>✓ Baterai sehat &amp; full check</p>
+              <p>✓ Charger bawaan ori</p>
+              <p>✓ Jaminan e-KTP asli</p>
+              <p>✓ Invoice resmi Grent</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Booking -->
+        <div>
+          <!-- Gate Belum Login -->
+          <div id="rent-guest-gate" class="hidden rounded-2xl border border-line bg-white p-6 sm:p-7 text-center shadow-xs space-y-3.5">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+              <svg class="h-6 w-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-ink">Login Dulu Sebelum Sewa</h3>
+            <p class="text-xs sm:text-sm text-muted max-w-md mx-auto leading-relaxed">
+              Biar pesanan dan invoice resmi kamu tercatat rapi, masuk dulu pakai akun Google ya.
+            </p>
+            <div class="pt-1">
+              <button onclick="openGooglePickerModal()" class="inline-flex items-center justify-center gap-3 rounded-xl bg-[#252528] hover:bg-[#323338] py-2.5 px-6 text-sm font-bold text-white shadow-sm">
+                <span class="flex h-5 w-5 rounded-full bg-white text-slate-900 font-black items-center justify-center text-xs">G</span>
+                <span>Lanjutkan dengan Google</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Form Aktif Customer -->
+          <form id="rent-booking-form" onsubmit="initiateBookingTerms(event)" class="rounded-2xl border border-line bg-white p-4 sm:p-5 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line/70">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-ink leading-tight">Atur Jadwal Sewa</h2>
+                <p class="text-[11px] text-muted">Pilih tanggal sewa, metode ambil unit &amp; bayar</p>
+              </div>
+              <div class="flex items-center gap-2 rounded-lg bg-emerald-50/80 border border-emerald-200/80 px-2.5 py-1.5 text-[11px]">
+                <span class="font-bold text-emerald-900" id="bf-cust-name">Penyewa: Rafi Erbakti</span>
+                <span class="text-emerald-700 hidden sm:inline">· ✓ e-KTP Oke</span>
+                <button type="button" onclick="navigate('profile')" class="text-emerald-800 font-bold underline">Cek Profil</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Jadwal Sewa</span>
+                <button type="button" id="bf-cal-toggle" onclick="toggleRentCalendar()" class="btn-tactile text-[11px] font-bold text-accent hover:underline cursor-pointer">
+                  Lihat Kalender Ketersediaan
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="font-bold text-ink block mb-1 text-[11px] uppercase tracking-wider text-muted">Mulai Pinjam</label>
+                  <input id="bf-start-date" type="date" onchange="recalcRentEstimate()" class="w-full rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-accent" />
+                </div>
+                <div>
+                  <label class="font-bold text-ink block mb-1 text-[11px] uppercase tracking-wider text-muted">Balikin Tanggal</label>
+                  <input id="bf-end-date" type="date" onchange="recalcRentEstimate()" class="w-full rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-accent" />
+                </div>
+              </div>
+              <div id="bf-calendar-panel" class="hidden rounded-xl border border-line bg-slate-50/80 dark:bg-slate-800/70 p-3 text-xs space-y-2 animate-modal"></div>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 text-xs">
+              <div>
+                <label class="font-bold text-ink block mb-1.5 text-[11px] uppercase tracking-wider text-muted">Ambil Unitnya Di Mana?</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center justify-center text-center gap-1.5 rounded-xl border border-line px-2 py-2 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-teal-50/40">
+                    <input type="radio" name="bf-delivery" value="PICKUP" checked onchange="toggleDeliveryAddress()" class="accent-accent" />
+                    <span class="font-semibold text-[11px]">Ambil di Toko</span>
+                  </label>
+                  <label class="flex items-center justify-center text-center gap-1.5 rounded-xl border border-line px-2 py-2 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-teal-50/40">
+                    <input type="radio" name="bf-delivery" value="DELIVERY" onchange="toggleDeliveryAddress()" class="accent-accent" />
+                    <span class="font-semibold text-[11px]">Antar Alamat</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="font-bold text-ink block mb-1.5 text-[11px] uppercase tracking-wider text-muted">Mau Bayar Pakai Apa?</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center justify-center text-center gap-1.5 rounded-xl border border-line px-2 py-2 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-teal-50/40">
+                    <input type="radio" name="bf-payment" value="QRIS" checked onchange="togglePaymentGuide()" class="accent-accent" />
+                    <span class="font-bold text-ink text-[11px]">QRIS</span>
+                  </label>
+                  <label class="flex items-center justify-center text-center gap-1.5 rounded-xl border border-line px-2 py-2 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-teal-50/40">
+                    <input type="radio" name="bf-payment" value="CASH" onchange="togglePaymentGuide()" class="accent-accent" />
+                    <span class="font-bold text-ink text-[11px]">Cash Toko</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <input id="bf-address" type="text" placeholder="Tulis alamat lengkap kamu ya..." value="Jl. Margonda Raya No. 12, Depok" class="hidden w-full rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-accent" />
+
+            <div id="bf-cash-note" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900">
+              <strong>Info Pembayaran Cash:</strong> Invoice bakal langsung keluar. Pas dateng ke toko nanti, tinggal tunjukin kode invoice kamu ke kasir buat bayar ya.
+            </div>
+
+            <!-- Estimasi Biaya + CTA Compact Bar -->
+            <div class="rounded-xl bg-ink p-3.5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] text-slate-400">Durasi: <strong id="bf-calc-days" class="text-white">3 Hari</strong> (<span id="bf-calc-pkg" class="text-emerald-400">Harian</span>) · <span id="bf-calc-note" class="text-slate-300">Rp 250.000 x 3 hari</span></p>
+                <p id="bf-calc-total" class="text-xl font-black text-emerald-400 mt-0.5">Rp 750.000</p>
+              </div>
+              <button type="submit" class="btn-sheen rounded-xl bg-accent hover:bg-teal-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm active:scale-[0.99] shrink-0">
+                Lanjut ke Aturan Sewa →
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: PESANAN SAYA ==================== -->
+    <section id="view-orders" class="hidden view-section mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-line bg-white/85 p-6 sm:p-8 shadow-2xs mb-8">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-ink">Pesanan &amp; Riwayat Sewa Kamu</h1>
+          <p class="text-xs sm:text-sm text-muted mt-1">Cek unit yang lagi kamu pakai, sisa waktunya, atau cetak ulang invoice kapan aja.</p>
+        </div>
+        <button onclick="navigate('catalog')" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs">
+          + Sewa Gadget Lagi
+        </button>
+      </div>
+      <div id="orders-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 6: PROFIL & KYC ==================== -->
+    <section id="view-profile" class="hidden view-section mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
+      <div class="mb-6 rounded-3xl border border-line bg-white/85 p-6 sm:p-8 shadow-2xs">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">Data Diri &amp; Identitas</span>
+        <h1 class="text-2xl sm:text-3xl font-black text-ink mt-1.5">Profil Saya</h1>
+        <p class="mt-1 text-xs sm:text-sm text-muted">Data diri dan foto e-KTP kamu yang tersimpan buat keperluan sewa.</p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-[0.38fr_0.62fr]">
+        <div class="rounded-2xl border border-line bg-white p-6 text-center shadow-xs h-fit space-y-4">
+          <div id="prof-avatar" class="mx-auto h-20 w-20 rounded-full bg-blue-600 text-white text-2xl font-black flex items-center justify-center">RE</div>
+          <div>
+            <h2 id="prof-name" class="text-lg font-bold text-ink">Rafi Erbakti</h2>
+            <p id="prof-email" class="text-xs text-muted">rafi.erbakti@example.com</p>
+          </div>
+          <span class="inline-block rounded-full bg-emerald-100 text-emerald-800 px-3 py-1 text-[11px] font-bold">✓ e-KTP Udah Terverifikasi</span>
+        </div>
+
+        <form onsubmit="saveProfileMock(event)" class="rounded-2xl border border-line bg-white p-6 shadow-xs space-y-4 text-xs">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="font-bold text-ink block mb-1">Nama Lengkap (Sesuai KTP)</label>
+              <input id="prof-input-name" type="text" value="Rafi Erbakti" class="w-full rounded-xl border border-line px-3.5 py-2.5 outline-none focus:border-accent" />
+            </div>
+            <div>
+              <label class="font-bold text-ink block mb-1">Nomor WhatsApp</label>
+              <input id="prof-input-phone" type="text" value="0812-8899-7766" class="w-full rounded-xl border border-line px-3.5 py-2.5 outline-none focus:border-accent" />
+            </div>
+          </div>
+          <div>
+            <label class="font-bold text-ink block mb-1">Alamat Domisili</label>
+            <textarea id="prof-input-addr" rows="2" class="w-full rounded-xl border border-line px-3.5 py-2.5 outline-none focus:border-accent">Jl. Margonda Raya No. 12, Depok</textarea>
+          </div>
+          <div class="rounded-xl border border-dashed border-emerald-400 bg-emerald-50/50 p-4 text-center">
+            <p class="font-bold text-emerald-800">Foto e-KTP Kamu Sudah Terpasang &amp; Disetujui</p>
+            <p class="text-[11px] text-emerald-700 mt-0.5">Kalau mau sewa lagi nggak perlu repot foto ulang KTP ya.</p>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-ink hover:bg-accent py-3 text-xs font-bold text-white">Simpan Perubahan</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: INVOICE 1 HALAMAN ==================== -->
+    <section id="view-invoice" class="hidden view-section mx-auto max-w-3xl px-4 py-8 sm:py-10 animate-fade-up">
+      <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigate('orders')" class="rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:bg-slate-50">
+          ← Balik ke Pesanan Saya
+        </button>
+        <button onclick="window.print()" class="rounded-xl bg-accent hover:bg-teal-700 px-5 py-2 text-xs font-bold text-white shadow-sm">
+          Cetak / Simpan PDF
+        </button>
+      </div>
+
+      <div class="print-card rounded-2xl border border-line bg-white p-6 sm:p-10 shadow-sm space-y-6 text-xs">
+        <div class="flex flex-wrap justify-between gap-4 border-b border-line pb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-emerald-400 font-black text-base">G</span>
+              <span class="text-xl font-black text-ink">Grent Gadget</span>
+            </div>
+            <p class="text-muted">Rukan Grand Taman Melati, Jl. Margonda Raya No. 525, Depok</p>
+            <p class="text-muted">WhatsApp CS: 0895-6229-96629</p>
+          </div>
+          <div class="sm:text-right">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-muted">INVOICE RESMI</p>
+            <p id="inv-code" class="text-base font-black font-mono text-ink mt-0.5">INV-20261110-GR88</p>
+            <span id="inv-status-badge" class="mt-2 inline-block rounded-full bg-emerald-100 text-emerald-800 px-3 py-0.5 text-[11px] font-bold">
+              ✓ LUNAS (QRIS)
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 rounded-xl p-4 border border-line/70">
+          <div>
+            <p class="text-[11px] text-muted font-semibold">Penyewa:</p>
+            <p id="inv-cust-name" class="font-bold text-ink text-sm mt-0.5">Rafi Erbakti</p>
+            <p id="inv-cust-email" class="text-muted">rafi.erbakti@example.com</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-muted font-semibold">Periode Sewa:</p>
+            <p id="inv-dates" class="font-bold text-ink mt-0.5">10 Nov – 13 Nov 2026 (3 Hari)</p>
+            <p id="inv-delivery" class="text-muted">Ambil di Toko (Depok)</p>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-line text-muted uppercase text-[11px]">
+              <th class="py-2">Unit Gadget</th>
+              <th class="py-2 text-center">Durasi</th>
+              <th class="py-2 text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-line/60">
+              <td class="py-3.5">
+                <p id="inv-unit-model" class="font-bold text-ink text-sm">MacBook Pro 14" M3 Pro</p>
+                <p id="inv-unit-spec" class="text-muted">18GB RAM · 512GB SSD · Space Black</p>
+              </td>
+              <td id="inv-unit-days" class="py-3.5 text-center font-semibold">3 Hari</td>
+              <td id="inv-unit-total" class="py-3.5 text-right font-black text-ink text-sm">Rp 750.000</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="flex justify-between items-center pt-2">
+          <div class="text-[11px] text-muted max-w-xs">
+            Tunjukin invoice ini pas ngambil gadget di toko Margonda ya! Makasih udah sewa di Grent.
+          </div>
+          <div class="text-right">
+            <p class="text-muted">Total Pembayaran</p>
+            <p id="inv-grand-total" class="text-2xl font-black text-emerald-600">Rp 750.000</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: DASHBOARD ADMIN ==================== -->
+    <section id="view-admin" class="hidden view-section mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
+      <div class="mb-8 rounded-3xl border border-line bg-ink p-6 sm:p-8 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Panel Kasir &amp; Admin Toko</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Dashboard Admin Grent</h1>
+          <p class="text-xs text-slate-300 mt-1">Konfirmasi pembayaran tunai, cek pengembalian unit, dan pantau stok etalase.</p>
+        </div>
+        <button onclick="navigate('home')" class="rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs font-bold text-white">
+          Lihat Halaman Utama ↗
+        </button>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3 mb-8 text-xs">
+        <div class="rounded-2xl border border-line bg-white p-5 shadow-2xs">
+          <p class="text-muted">Total Pesanan Hari Ini</p>
+          <p id="adm-stat-total" class="text-2xl font-black text-ink mt-1">3 Pesanan</p>
+        </div>
+        <div class="rounded-2xl border border-line bg-white p-5 shadow-2xs">
+          <p class="text-amber-700 font-semibold">Menunggu Pembayaran Cash</p>
+          <p id="adm-stat-pending" class="text-2xl font-black text-amber-600 mt-1">1 Pesanan</p>
+        </div>
+        <div class="rounded-2xl border border-line bg-white p-5 shadow-2xs">
+          <p class="text-emerald-700 font-semibold">Total Stok Ready</p>
+          <p id="adm-stat-stock" class="text-2xl font-black text-emerald-600 mt-1">38 Unit</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-white p-6 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-extrabold text-ink">Pesanan Pelanggan Terbaru</h2>
+          <button type="button" onclick="exportAdminOrdersCSV()" class="btn-tactile rounded-xl border border-line bg-slate-50 hover:bg-slate-100 px-3.5 py-2 text-xs font-bold text-ink cursor-pointer">
+            Unduh Rekap Laporan (CSV)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line/70 text-xs">
+          <input id="adm-search" oninput="renderAdminDashboard()" type="text" placeholder="Cari nama pelanggan, email, unit, atau ID booking..." class="flex-1 min-w-[220px] rounded-xl border border-line bg-white dark:bg-slate-900 px-3.5 py-2 text-xs text-ink outline-none focus:border-accent" />
+          <div id="adm-status-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <div id="admin-orders-table" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER                                                       -->
+  <!-- ============================================================ -->
+  <footer class="no-print mt-16 border-t border-line bg-white/80 backdrop-blur-sm">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="sm:col-span-2 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="h-8 w-8 rounded-xl bg-ink text-emerald-400 font-black flex items-center justify-center">G</div>
+            <span class="text-lg font-black text-ink">Grent</span>
+            <span class="rounded-md bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Gadget Rental</span>
+          </div>
+          <p class="max-w-sm text-xs leading-relaxed text-muted">
+            Tempat sewa laptop, MacBook, iPhone, dan iPad siap pakai di Depok &amp; Jabodetabek. Unit terawat, baterai aman, harga bersahabat!
+          </p>
+        </div>
+        <div class="space-y-2 text-xs">
+          <p class="font-bold uppercase tracking-wider text-ink">Menu</p>
+          <div class="flex flex-col space-y-1.5 text-muted">
+            <button onclick="navigate('home')" class="text-left hover:text-accent">Beranda</button>
+            <button onclick="navigate('catalog')" class="text-left hover:text-accent">Katalog Gadget</button>
+            <button onclick="scrollToHomeSection('promo')" class="text-left hover:text-accent">Paket &amp; Promo Hemat</button>
+            <button onclick="switchToAdminDemo()" class="text-left hover:text-accent">Portal Staff Toko</button>
+          </div>
+        </div>
+        <div class="space-y-2 text-xs">
+          <p class="font-bold uppercase tracking-wider text-ink">Toko &amp; Jam Buka</p>
+          <p class="text-muted">Rukan Grand Taman Melati, Jl. Margonda Raya No. 525, Depok</p>
+          <p class="text-emerald-700 font-semibold">Buka Setiap Hari: 09.30 – 19.30 WIB</p>
+        </div>
+      </div>
+      <div class="mt-8 border-t border-line/70 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+        <p>© 2026 Grent Gadget Rental. Semua hak cipta dilindungi.</p>
+        <p>Sewa Harian · Mingguan · Bulanan</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================ -->
+  <!-- MODAL GOOGLE ACCOUNT CHOOSER (DARK THEME)                    -->
+  <!-- ============================================================ -->
+  <div id="modal-google-picker" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-[460px] bg-[#131314] rounded-[28px] border border-[#303134] text-[#e3e3e3] p-6 sm:p-8 shadow-2xl relative animate-modal">
+      <div class="flex items-center justify-between pb-5 border-b border-[#303134]/60">
+        <div class="flex items-center gap-2.5">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span class="text-sm font-medium text-[#c4c7c5]">Login dengan Google</span>
+        </div>
+        <button onclick="closeGooglePickerModal()" class="text-[#9aa0a6] hover:text-white p-1 rounded-full hover:bg-white/10">✕</button>
+      </div>
+
+      <div class="pt-6 pb-4">
+        <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white font-black text-lg mb-4 shadow">G</div>
+        <h2 class="text-[28px] font-normal text-[#e3e3e3] leading-tight">Pilih akun</h2>
+        <p class="mt-1.5 text-sm text-[#c4c7c5]">Lanjutkan ke <span class="text-[#8ab4f8] font-medium">Grent Gadget</span></p>
+      </div>
+
+      <div class="mt-2 divide-y divide-[#303134]">
+        <button onclick="loginCustomer('Rafi', 'rafi.demo@example.com', 'R')" class="w-full flex items-center gap-3.5 py-3.5 px-2 -mx-2 rounded-xl hover:bg-[#202124] text-left">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#494c50] text-sm font-medium text-white">R</div>
+          <div>
+            <p class="text-sm font-medium text-[#e3e3e3]">Rafi</p>
+            <p class="text-xs text-[#9aa0a6]">rafi.demo@example.com</p>
+          </div>
+        </button>
+
+        <button onclick="loginCustomer('Nadia Putri', 'nadia.putri@example.com', 'NP')" class="w-full flex items-center gap-3.5 py-3.5 px-2 -mx-2 rounded-xl hover:bg-[#202124] text-left">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#6a1b9a] text-sm font-medium text-white">NP</div>
+          <div>
+            <p class="text-sm font-medium text-[#e3e3e3]">Nadia Putri</p>
+            <p class="text-xs text-[#9aa0a6]">nadia.putri@example.com</p>
+          </div>
+        </button>
+
+        <button onclick="loginCustomer('Rafi Erbakti', 'rafi.erbakti@example.com', 'RE')" class="w-full flex items-center gap-3.5 py-3.5 px-2 -mx-2 rounded-xl hover:bg-[#202124] text-left">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1a73e8] text-sm font-bold text-white">RE</div>
+          <div>
+            <p class="text-sm font-medium text-[#e3e3e3]">Rafi Erbakti</p>
+            <p class="text-xs text-[#9aa0a6]">rafi.erbakti@example.com</p>
+          </div>
+        </button>
+
+        <button onclick="loginCustomer('Budi Santoso', 'budi.santoso@example.com', 'BS')" class="w-full flex items-center gap-3.5 py-3.5 px-2 -mx-2 rounded-xl hover:bg-[#202124] text-left">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#137333] text-sm font-medium text-white">BS</div>
+          <div>
+            <p class="text-sm font-medium text-[#e3e3e3]">Budi Santoso</p>
+            <p class="text-xs text-[#9aa0a6]">budi.santoso@example.com</p>
+          </div>
+        </button>
+      </div>
+
+      <p class="mt-6 pt-4 border-t border-[#303134] text-xs text-[#9aa0a6] leading-relaxed">
+        Sebelum menggunakan aplikasi ini, Anda dapat meninjau <span class="text-[#8ab4f8]">Kebijakan Privasi</span> dan <span class="text-[#8ab4f8]">Persyaratan Layanan</span> Grent Gadget.
+      </p>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL ATURAN SEWA & DENDA                                    -->
+  <!-- ============================================================ -->
+  <div id="modal-terms" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl border border-line animate-modal space-y-4 max-h-[92dvh] overflow-y-auto lg:overflow-visible">
+      <div class="flex items-center justify-between border-b border-line pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">Persetujuan Singkat</span>
+          <h3 class="font-extrabold text-base sm:text-lg text-ink mt-1">Aturan Sewa &amp; Ketentuan Denda</h3>
+        </div>
+        <button onclick="closeTermsModal()" class="text-slate-400 hover:text-ink font-bold h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-2 lg:items-start text-xs leading-relaxed">
+        <!-- Kolom Kiri: Ketentuan Utama & Checkbox -->
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+            <strong>Perhatian:</strong> Tolong jaga unit dengan baik selama masa sewa agar tetap nyaman dan aman.
+          </div>
+
+          <div class="rounded-xl border border-line bg-slate-50/80 p-3.5 space-y-2 text-slate-700">
+            <p class="font-bold text-ink">1. Ketentuan Peminjaman Unit:</p>
+            <p>• <strong>Jaminan e-KTP:</strong> Penyerahan e-KTP fisik asli saat serah terima unit.</p>
+            <p>• <strong>Uang Deposit Aman:</strong> Bakal langsung dibalikin utuh 100% pas unit udah dicek aman oleh petugas toko.</p>
+            <p>• <strong>Penggunaan Wajar:</strong> Dilarang bongkar casing, root, jailbreak, atau hapus stiker segel.</p>
+          </div>
+
+          <label class="flex items-start gap-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 cursor-pointer text-xs">
+            <input id="terms-agree-check" type="checkbox" class="mt-0.5 h-4 w-4 accent-accent rounded shrink-0" />
+            <span class="font-semibold text-ink leading-snug">Oke, saya udah baca dan setuju sama seluruh aturan sewa di samping.</span>
+          </label>
+        </div>
+
+        <!-- Kolom Kanan: Rincian Denda -->
+        <div class="space-y-2 text-slate-700">
+          <p class="font-bold text-ink">2. Rincian Denda &amp; Ganti Rugi:</p>
+          <div class="flex justify-between gap-2 rounded-xl border border-line bg-slate-50/70 px-3 py-2">
+            <span><strong>A. Telat Balikin:</strong> Lewat jadwal pengembalian</span>
+            <strong class="text-red-700 shrink-0">Rp 50.000/hari</strong>
+          </div>
+          <div class="flex justify-between gap-2 rounded-xl border border-line bg-slate-50/70 px-3 py-2">
+            <span><strong>B. Charger / Kabel Hilang:</strong> Aksesoris bawaan ori</span>
+            <strong class="text-red-700 shrink-0">Rp 250rb–500rb</strong>
+          </div>
+          <div class="flex justify-between gap-2 rounded-xl border border-line bg-slate-50/70 px-3 py-2">
+            <span><strong>C. Layar Pecah / Rusak Parah:</strong> Service center resmi</span>
+            <strong class="text-red-700 shrink-0">100% Biaya Fix</strong>
+          </div>
+          <div class="flex justify-between gap-2 rounded-xl border border-line bg-slate-50/70 px-3 py-2">
+            <span><strong>D. Kena Cairan / Hilang Total:</strong> Penggantian penuh</span>
+            <strong class="text-red-700 shrink-0">Harga Unit</strong>
+          </div>
+
+          <div class="flex justify-end gap-2.5 pt-2">
+            <button onclick="closeTermsModal()" class="px-4 py-2.5 rounded-xl border border-line text-xs font-bold text-muted hover:bg-slate-50">Batal</button>
+            <button onclick="confirmBookingSubmit()" class="btn-sheen px-5 py-2.5 rounded-xl bg-accent hover:bg-teal-700 text-xs font-bold text-white shadow-sm">Setuju &amp; Lanjutkan →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL PEMBAYARAN QRIS (REALISTIS SEPERTI WEB RILIS)          -->
+  <!-- ============================================================ -->
+  <div id="modal-qris" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-line text-center animate-modal space-y-3">
+      <div class="flex justify-between items-center border-b border-line pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="rounded bg-ink text-white px-2 py-0.5 text-[10px] font-black tracking-wider">QRIS</span>
+          <span class="text-xs font-bold text-muted" id="qris-countdown">Bayar dalam 14:58</span>
+        </div>
+        <button onclick="closeQrisModal()" class="text-slate-400 hover:text-ink font-bold">✕</button>
+      </div>
+
+      <div>
+        <p class="text-[11px] font-bold text-ink uppercase tracking-wide">GRENT GADGET RENTAL</p>
+        <p class="text-[10px] text-muted">NMID: ID102003849102 · Depok</p>
+        <p class="text-[11px] text-muted mt-2">Total Pembayaran:</p>
+        <p id="qris-amount" class="text-xl font-black text-ink">Rp 750.000</p>
+      </div>
+
+      <div data-light-surface="true" class="mx-auto w-36 h-36 rounded-2xl border-2 border-slate-300 bg-white flex flex-col items-center justify-center p-2.5">
+        <!-- QR Code Realistic Vector -->
+        <svg class="w-28 h-28 text-slate-950" viewBox="0 0 100 100" fill="currentColor">
+          <path d="M5,5 h28 v28 h-28 z M11,11 v16 h16 v-16 z M15,15 h8 v8 h-8 z"/>
+          <path d="M67,5 h28 v28 h-28 z M73,11 v16 h16 v-16 z M77,15 h8 v8 h-8 z"/>
+          <path d="M5,67 h28 v28 h-28 z M11,73 v16 h16 v-16 z M15,77 h8 v8 h-8 z"/>
+          <rect x="40" y="7" width="6" height="6"/><rect x="52" y="7" width="6" height="6"/>
+          <rect x="40" y="19" width="12" height="6"/><rect x="46" y="31" width="6" height="6"/>
+          <rect x="7" y="40" width="6" height="12"/><rect x="19" y="46" width="12" height="6"/>
+          <rect x="38" y="40" width="10" height="10"/><rect x="54" y="40" width="6" height="18"/>
+          <rect x="66" y="40" width="12" height="6"/><rect x="86" y="40" width="9" height="12"/>
+          <rect x="40" y="58" width="8" height="8"/><rect x="58" y="64" width="12" height="6"/>
+          <rect x="42" y="74" width="10" height="10"/><rect x="62" y="76" width="8" height="14"/>
+          <rect x="76" y="68" width="14" height="6"/><rect x="78" y="82" width="14" height="10"/>
+          <rect x="54" y="88" width="6" height="6"/>
+        </svg>
+        <span class="text-[9px] font-bold text-muted mt-1 tracking-wider">QRIS STANDAR NASIONAL</span>
+      </div>
+
+      <p class="text-[11px] text-muted leading-relaxed">Tinggal scan pakai BCA Mobile, GoPay, OVO, DANA, atau ShopeePay kamu ya.</p>
+
+      <button id="qris-confirm-btn" onclick="verifyQrisPayment()" class="btn-sheen w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 py-2.5 text-xs font-bold text-white shadow-sm active:scale-[0.98]">
+        ✓ Saya Sudah Bayar
+      </button>
+    </div>
+  </div>
+
+  <!-- FLOATING WHATSAPP -->
+  <div class="no-print fixed bottom-5 right-5 z-40">
+    <button type="button" onclick="openWhatsAppNotice()" title="Chat WhatsApp Admin Grent" aria-label="Chat WhatsApp Admin Grent" class="flex h-13 w-13 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg hover:bg-emerald-700 active:scale-95 cursor-pointer">
+      <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+    </button>
+  </div>
+
+  <!-- MODAL BATALKAN PESANAN (COMBO 4) -->
+  <div id="cancel-order-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-line text-xs animate-modal space-y-4">
+      <div class="flex items-center justify-between border-b border-line pb-3">
+        <div class="flex items-center gap-2">
+          <div class="h-8 w-8 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold text-sm">✕</div>
+          <div>
+            <h3 class="text-sm font-bold text-ink">Batalkan Booking Gadget?</h3>
+            <p class="text-[11px] text-muted">ID: <span id="cancel-order-id-label" class="font-mono font-bold text-ink"></span></p>
+          </div>
+        </div>
+        <button onclick="closeCancelModal()" class="text-gray-400 hover:text-gray-600 font-bold text-base cursor-pointer">✕</button>
+      </div>
+      <p class="text-muted leading-relaxed">
+        Pesanan yang dibatalkan akan otomatis melepas jadwal sewa dan mengembalikan stok unit ke katalog publik.
+      </p>
+      <div>
+        <label class="block font-bold text-ink mb-1">Alasan Pembatalan (Opsional):</label>
+        <textarea id="cancel-reason-input" rows="2" placeholder="Contoh: Jadwal acara bergeser, ingin ganti model unit..." class="w-full rounded-xl border border-line p-2.5 outline-none focus:border-rose-500 bg-white dark:bg-slate-800 text-ink"></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-line">
+        <button onclick="closeCancelModal()" type="button" class="btn-tactile px-4 py-2 rounded-xl border border-line font-bold text-muted hover:text-ink cursor-pointer">Kembali</button>
+        <button onclick="confirmCancelOrder()" type="button" class="btn-tactile px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-xs cursor-pointer">Ya, Batalkan Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING COMPARE BAR & MODAL BANDINGKAN -->
+  <div id="compare-bar" class="hidden no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-2xl rounded-2xl border border-line bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 shadow-2xl animate-modal flex flex-wrap items-center justify-between gap-2.5">
+    <div id="compare-chips" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+    <div class="flex items-center gap-2 ml-auto">
+      <button type="button" onclick="clearCompare()" class="btn-tactile rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-muted hover:text-ink cursor-pointer">Hapus Semua</button>
+      <button type="button" id="compare-open-btn" onclick="openCompareModal()" class="btn-sheen rounded-xl bg-[var(--cta)] px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed">Bandingkan</button>
+    </div>
+  </div>
+
+  <div id="modal-compare" class="hidden no-print fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="animate-modal w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-line bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 border-b border-line pb-3.5 mb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-accent">Perbandingan Spesifikasi &amp; Tarif</span>
+          <h2 id="compare-modal-title" class="text-lg sm:text-xl font-extrabold text-ink">Bandingkan Unit Pilihan</h2>
+        </div>
+        <button type="button" onclick="closeCompareModal()" class="h-8 w-8 rounded-full border border-line flex items-center justify-center text-muted hover:text-ink cursor-pointer">✕</button>
+      </div>
+      <div id="compare-table-wrap" class="overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-box" class="no-print hidden fixed top-20 right-5 z-50 rounded-2xl bg-slate-900 text-white px-4 py-3 text-xs font-bold shadow-2xl border border-slate-700 animate-modal"></div>
+
+  <!-- ============================================================ -->
+  <!-- SCRIPT APLIKASI                                              -->
+  <!-- ============================================================ -->
+  <script>
+    const GADGETS = [
+      { id: 'mbp-m3', model: 'MacBook Pro 14" M3 Pro', category: 'Laptop', storage: '18GB RAM · 512GB SSD', color: 'Space Black', daily: 250000, weekly: 1450000, monthly: 4500000, stock: 3, emoji: '', img: 'macbook-pro-14-m3.jpg', desc: 'Performa kencang buat video editing 4K, coding, dan kerjaan berat. Layar Liquid Retina XDR 120Hz.' },
+      { id: 'ip16-pm', model: 'iPhone 16 Pro Max', category: 'Smartphone', storage: '256GB', color: 'Natural Titanium', daily: 160000, weekly: 950000, monthly: 3000000, stock: 4, emoji: '', img: 'iphone-16-pro-max.jpg', desc: 'Kamera 48MP jernih banget buat foto konser & liburan, support 5x optical zoom.' },
+      { id: 'ipad-m4', model: 'iPad Pro 11" M4 (2024)', category: 'Tablet', storage: '256GB · Apple Pencil Pro', color: 'Space Black', daily: 160000, weekly: 950000, monthly: 3000000, stock: 3, emoji: '', img: 'ipad-pro-11-m4.jpg', desc: 'iPad tertipis dengan layar Tandem OLED. Udah termasuk Apple Pencil Pro buat desain & catat kuliah.' },
+      { id: 'rog-g14', model: 'ASUS ROG Zephyrus G14', category: 'Laptop', storage: 'Ryzen 9 · RTX 4060', color: 'Eclipse Gray', daily: 220000, weekly: 1300000, monthly: 4200000, stock: 2, emoji: '', img: 'asus-rog-g14.png', desc: 'Laptop gaming & render 3D kencang berlayar OLED. Ringkas dibawa ke mana-mana.' },
+      { id: 'mba-m2', model: 'MacBook Air 13" M2', category: 'Laptop', storage: '8GB RAM · 256GB SSD', color: 'Midnight', daily: 150000, weekly: 890000, monthly: 2800000, stock: 5, emoji: '', img: 'macbook-air-m2.jpg', desc: 'Tipis, enteng, baterai awet sampai 18 jam. Favorit anak kuliah buat sidang dan presentasi.' },
+      { id: 's24-u', model: 'Samsung Galaxy S24 Ultra', category: 'Smartphone', storage: '256GB · 12GB RAM', color: 'Titanium Gray', daily: 150000, weekly: 890000, monthly: 2800000, stock: 3, emoji: '', img: 'galaxy-s24-ultra.png', desc: 'Zoom kamera hingga 100x jernih buat konser dari tribun jauh, lengkap sama S-Pen.' },
+      { id: 'ip16-p', model: 'iPhone 16 Pro', category: 'Smartphone', storage: '128GB', color: 'Black Titanium', daily: 140000, weekly: 820000, monthly: 2600000, stock: 5, emoji: '', img: 'iphone-16-pro.jpg', desc: 'Ukuran pas di genggaman, chip A18 Pro dan tombol kamera cepat buat ngonten seharian.' },
+      { id: 'tp-t14', model: 'Lenovo ThinkPad T14 Gen 4', category: 'Laptop', storage: 'Core i7 · 16GB · 512GB', color: 'Thunder Black', daily: 100000, weekly: 590000, monthly: 1900000, stock: 4, emoji: '', img: 'thinkpad-t14-gen4.png', desc: 'Laptop kerja tangguh dengan keyboard paling nyaman buat ngetik skripsi atau kerja kantor.' },
+      { id: 'ipad-air', model: 'iPad Air 5 M1', category: 'Tablet', storage: '64GB · WiFi', color: 'Starlight', daily: 90000, weekly: 530000, monthly: 1700000, stock: 4, emoji: '', img: 'ipad-air-5.jpg', desc: 'Pas buat baca PDF kuliah, gambar digital, atau kasir booth saat event bazar.' },
+      { id: 'ip15', model: 'iPhone 15', category: 'Smartphone', storage: '128GB', color: 'Pink', daily: 85000, weekly: 500000, monthly: 1600000, stock: 6, emoji: '', img: 'iphone-15.jpg', desc: 'Pilihan hemat tapi tetep kece buat liburan, foto estetik, dan aktivitas harian.' }
+    ];
+
+    function resolveGadgetImg(fileName) {
+      if (window.location.protocol === 'file:') {
+        return window.location.pathname.includes('/public/') ? ('gadgets/' + fileName) : ('public/gadgets/' + fileName);
+      }
+      return '/gadgets/' + fileName;
+    }
+
+    const FAQS = [
+      { q: 'Apa aja sih syarat sewa gadget di Grent?', a: 'Gampang banget! Cukup siapin e-KTP asli sebagai jaminan identitas, lengkapi data diri di profil akun, dan bayar deposit ringan. Kalau datamu udah terverifikasi, sewa berikutnya tinggal langsung checkout aja.' },
+      { q: 'Berapa tarif sewa harian, mingguan, sama bulanannya?', a: 'Mulai Rp 85.000/hari aja! Kalau kamu sewa minimal 7 hari otomatis dapet diskon mingguan sekitar 15%, dan kalau 30 hari dapet harga bulanan hemat sampai 35%.' },
+      { q: 'Unitnya bisa dianter ke rumah atau kosan nggak?', a: 'Bisa banget! Khusus sewa minimal 3 hari area Depok dan sekitarnya malah GRATIS ongkir antar-jemput. Kamu juga bisa langsung mampir ke toko kami di Margonda.' },
+      { q: 'Kalau udah selesai sewa, uang depositnya kapan balik?', a: 'Uang deposit langsung dibalikin utuh 100% saat itu juga begitu unit dikembalikan dan dicek kondisinya aman oleh petugas kami.' }
+    ];
+
+    const nowMs = Date.now();
+    const activeEndTimestamp = nowMs + ((2 * 24 + 14) * 3600 + 23 * 60 + 45) * 1000;
+
+    const appState = {
+      view: 'home',
+      activeNav: 'home',
+      compareIds: [],
+      adminStatusFilter: 'ALL',
+      _calMonthOffset: 0,
+      _calPickingEnd: false,
+      user: { name: 'Rafi Erbakti', email: 'rafi.erbakti@example.com', initials: 'RE' },
+      isAdmin: false,
+      selectedGadgetId: 'mbp-m3',
+      activeBooking: null,
+      orders: [
+        { id: 'INV-20261110-GR88', gadgetId: 'mbp-m3', model: 'MacBook Pro 14" M3 Pro', spec: '18GB RAM · 512GB SSD · Space Black', start: '2026-11-10', end: '2026-11-13', days: 3, total: 750000, payment: 'QRIS', paid: true, status: 'ACTIVE', delivery: 'Ambil di Toko (Depok)', customer: 'Rafi Erbakti', email: 'rafi.erbakti@example.com' },
+        { id: 'INV-20261102-GR24', gadgetId: 'ip16-pm', model: 'iPhone 16 Pro Max', spec: '256GB · Natural Titanium', start: '2026-11-02', end: '2026-11-04', days: 2, total: 320000, payment: 'QRIS', paid: true, status: 'COMPLETED', delivery: 'Antar Kurir Depok', customer: 'Rafi Erbakti', email: 'rafi.erbakti@example.com' },
+        { id: 'INV-20261111-GR41', gadgetId: 'ipad-m4', model: 'iPad Pro 11" M4 (2024)', spec: '256GB · Space Black', start: '2026-11-11', end: '2026-11-12', days: 1, total: 160000, payment: 'CASH', paid: false, status: 'PENDING', delivery: 'Ambil di Toko (Depok)', customer: 'Budi Santoso', email: 'budi.santoso@example.com' }
+      ],
+      openFaq: 0
+    };
+
+    function formatIDR(num) {
+      return 'Rp ' + Number(num).toLocaleString('id-ID');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function openWhatsAppNotice() {
+      showToast('Maaf ya lagi diperbaiki link nya');
+    }
+
+    function navigate(viewName) {
+      appState.view = viewName;
+      appState.activeNav = viewName;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateNavbarUI();
+
+      if (viewName === 'catalog') renderCatalogGrid(true);
+      if (viewName === 'orders') renderOrdersList();
+      if (viewName === 'admin') renderAdminDashboard();
+      if (viewName === 'invoice') renderInvoice();
+    }
+
+    function scrollToHomeSection(id) {
+      appState.activeNav = id;
+      if (appState.view !== 'home') {
+        appState.view = 'home';
+        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        document.getElementById('view-home')?.classList.remove('hidden');
+        updateNavbarUI();
+        setTimeout(() => {
+          document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      } else {
+        updateNavbarUI();
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function filterCatalogAndGo(category) {
+      document.getElementById('filter-category').value = category;
+      navigate('catalog');
+    }
+
+    function updateNavbarUI() {
+      const currentActive = appState.activeNav || appState.view;
+      let activeBtn = null;
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const navKey = btn.dataset.nav;
+        const isActive = (navKey === currentActive) || (appState.view === 'rent' && navKey === 'catalog');
+        if (isActive) activeBtn = btn;
+        btn.className = isActive
+          ? 'relative z-10 nav-pill nav-pill-active px-3 py-1.5 text-xs sm:text-sm rounded-lg text-ink font-bold whitespace-nowrap transition-colors'
+          : 'relative z-10 nav-pill px-3 py-1.5 text-xs sm:text-sm rounded-lg text-muted hover:text-ink font-medium whitespace-nowrap transition-colors';
+      });
+
+      const pill = document.getElementById('nav-sliding-pill');
+      if (pill) {
+        if (activeBtn && activeBtn.offsetWidth > 0) {
+          pill.style.left = activeBtn.offsetLeft + 'px';
+          pill.style.width = activeBtn.offsetWidth + 'px';
+          pill.style.opacity = '1';
+        } else {
+          pill.style.opacity = '0';
+        }
+      }
+
+      const loginBtn = document.getElementById('nav-login-btn');
+      const custMenu = document.getElementById('nav-customer-menu');
+      const adminMenu = document.getElementById('nav-admin-menu');
+      const ordersNavBtn = document.getElementById('nav-orders-btn');
+
+      loginBtn.classList.add('hidden');
+      custMenu.classList.add('hidden');
+      adminMenu.classList.add('hidden');
+      adminMenu.classList.remove('flex');
+      ordersNavBtn.classList.add('hidden');
+
+      if (appState.isAdmin) {
+        adminMenu.classList.remove('hidden');
+        adminMenu.classList.add('flex');
+      } else if (appState.user) {
+        custMenu.classList.remove('hidden');
+        ordersNavBtn.classList.remove('hidden');
+        document.getElementById('nav-user-avatar').textContent = appState.user.initials;
+        document.getElementById('nav-user-firstname').textContent = appState.user.name.split(' ')[0];
+        document.getElementById('dd-user-name').textContent = appState.user.name;
+        document.getElementById('dd-user-email').textContent = appState.user.email;
+      } else {
+        loginBtn.classList.remove('hidden');
+      }
+    }
+
+    function toggleUserDropdown() {
+      document.getElementById('user-dropdown-panel').classList.toggle('hidden');
+    }
+
+    function closeDropdown() {
+      document.getElementById('user-dropdown-panel').classList.add('hidden');
+    }
+
+    function buildCardHTML(g, idx = 0, showCompare = false) {
+      const avail = g.stock > 0;
+      const imgSrc = resolveGadgetImg(g.img);
+      const isCompared = appState.compareIds.includes(g.id);
+      return `
+        <article class="animate-card-stagger card-hover group flex flex-col rounded-2xl border border-line bg-white dark:bg-slate-900 p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)]" style="animation-delay: ${(idx || 0) * 50}ms;">
+          <div data-light-surface="true" class="mb-4 h-40 rounded-xl bg-white border border-slate-200/70 flex flex-col items-center justify-center overflow-hidden p-2 relative">
+            <img src="${imgSrc}" alt="${g.model}" class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;" class="flex-col items-center justify-center">
+              <span class="mt-2 text-[10px] font-bold text-muted uppercase tracking-wider">${g.model}</span>
+            </div>
+          </div>
+          <div class="mb-2.5 flex items-center justify-between gap-2">
+            <span class="rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">${g.category}</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${avail ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70' : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400'}">
+              <span class="h-1.5 w-1.5 rounded-full ${avail ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+              ${avail ? 'Ready ' + g.stock + ' unit' : 'Lagi Habis'}
+            </span>
+          </div>
+          <h3 class="mb-1 text-lg font-bold leading-snug text-ink group-hover:text-accent transition-colors">${g.model}</h3>
+          <p class="mb-3 text-xs font-medium text-muted">${g.storage} · ${g.color}</p>
+          <p class="mb-4 line-clamp-2 flex-1 text-xs leading-relaxed text-muted">${g.desc}</p>
+          <div class="mb-4 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 p-3 text-xs text-muted space-y-1.5">
+            <div class="flex justify-between"><span>Sewa Harian:</span><strong class="text-ink font-bold">${formatIDR(g.daily)}</strong></div>
+            <div class="flex justify-between text-emerald-700 dark:text-emerald-400 font-medium"><span>Mingguan (-15%):</span><strong>${formatIDR(g.weekly)} /mgg</strong></div>
+          </div>
+          <div class="mt-auto pt-1 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Mulai dari</p>
+              <p class="text-lg font-extrabold text-ink">${formatIDR(g.daily)}<span class="text-xs font-normal text-muted"> /hari</span></p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${showCompare ? `<button type="button" onclick="toggleCompare('${g.id}')" class="btn-tactile rounded-xl px-2.5 py-2.5 text-xs font-bold border transition cursor-pointer ${isCompared ? 'border-accent bg-emerald-50 text-emerald-700' : 'border-line bg-white dark:bg-slate-800 text-muted hover:text-ink'}">${isCompared ? '✓ Dipilih' : '+ Bandingkan'}</button>` : ''}
+              <button onclick="openRentPage('${g.id}')" class="btn-sheen inline-flex items-center gap-1.5 rounded-xl bg-[var(--cta)] px-3.5 py-2.5 text-xs font-bold text-white shadow-xs hover:opacity-90 cursor-pointer">
+                <span>Sewa</span><span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleCompare(gadgetId) {
+      const idx = appState.compareIds.indexOf(gadgetId);
+      if (idx >= 0) {
+        appState.compareIds.splice(idx, 1);
+      } else {
+        if (appState.compareIds.length >= 3) {
+          showToast('Maksimal 3 unit untuk perbandingan.');
+          return;
+        }
+        appState.compareIds.push(gadgetId);
+      }
+      renderCatalogGrid(false);
+      renderCompareBar();
+    }
+
+    function clearCompare() {
+      appState.compareIds = [];
+      renderCatalogGrid(false);
+      renderCompareBar();
+    }
+
+    function renderCompareBar() {
+      const bar = document.getElementById('compare-bar');
+      const chips = document.getElementById('compare-chips');
+      const btn = document.getElementById('compare-open-btn');
+      if (!bar || !chips || !btn) return;
+      if (appState.compareIds.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const items = appState.compareIds.map(id => GADGETS.find(g => g.id === id)).filter(Boolean);
+      chips.innerHTML = `<span class="font-bold text-ink mr-1">Bandingkan (${items.length}/3):</span>` + items.map(g => `
+        <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-line px-2 py-1 font-semibold text-ink">
+          <span class="max-w-[110px] truncate">${g.model}</span>
+          <button type="button" onclick="toggleCompare('${g.id}')" class="text-muted hover:text-rose-600 font-bold cursor-pointer">✕</button>
+        </span>
+      `).join('');
+      btn.disabled = items.length < 2;
+      btn.textContent = `Bandingkan (${items.length})`;
+    }
+
+    function openCompareModal() {
+      const items = appState.compareIds.map(id => GADGETS.find(g => g.id === id)).filter(Boolean);
+      if (items.length < 2) return;
+      document.getElementById('compare-modal-title').textContent = `Bandingkan ${items.length} Unit Pilihan`;
+      document.getElementById('compare-table-wrap').innerHTML = `
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-line">
+              <th class="py-2.5 pr-3 font-bold text-muted w-32">Aspek</th>
+              ${items.map(g => `
+                <th class="py-2.5 px-3 min-w-[170px] align-top">
+                  <div data-light-surface="true" class="h-24 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center p-2 mb-2">
+                    <img src="${resolveGadgetImg(g.img)}" alt="${g.model}" class="max-h-full max-w-full object-contain" />
+                  </div>
+                  <p class="font-bold text-sm text-ink">${g.model}</p>
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <tr><td class="py-2.5 pr-3 font-semibold text-muted">Kategori</td>${items.map(g => `<td class="py-2.5 px-3 font-semibold text-ink">${g.category}</td>`).join('')}</tr>
+            <tr><td class="py-2.5 pr-3 font-semibold text-muted">Spesifikasi</td>${items.map(g => `<td class="py-2.5 px-3 text-ink">${g.storage} · ${g.color}</td>`).join('')}</tr>
+            <tr><td class="py-2.5 pr-3 font-semibold text-muted">Stok Unit</td>${items.map(g => `<td class="py-2.5 px-3 font-bold text-emerald-700">${g.stock} unit siap</td>`).join('')}</tr>
+            <tr><td class="py-2.5 pr-3 font-semibold text-muted">Tarif Harian</td>${items.map(g => `<td class="py-2.5 px-3 font-extrabold text-ink">${formatIDR(g.daily)} /hari</td>`).join('')}</tr>
+            <tr><td class="py-2.5 pr-3 font-semibold text-muted">Mingguan (-15%)</td>${items.map(g => `<td class="py-2.5 px-3 font-bold text-emerald-700">${formatIDR(g.weekly)}</td>`).join('')}</tr>
+            <tr><td class="py-2.5 pr-3 font-semibold text-muted">Bulanan (-35%)</td>${items.map(g => `<td class="py-2.5 px-3 font-bold text-indigo-700">${formatIDR(g.monthly)}</td>`).join('')}</tr>
+            <tr><td class="py-3 pr-3 font-semibold text-muted">Aksi</td>${items.map(g => `<td class="py-3 px-3"><button type="button" onclick="closeCompareModal(); openRentPage('${g.id}')" class="btn-sheen rounded-xl bg-[var(--cta)] px-3.5 py-2 font-bold text-white cursor-pointer">Sewa Unit →</button></td>`).join('')}</tr>
+          </tbody>
+        </table>
+      `;
+      document.getElementById('modal-compare').classList.remove('hidden');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('modal-compare').classList.add('hidden');
+    }
+
+    function buildSkeletonCardHTML() {
+      return `
+        <div class="flex flex-col rounded-2xl border border-line bg-white dark:bg-slate-900 p-5">
+          <div class="skeleton-shimmer mb-4 h-40 w-full rounded-xl"></div>
+          <div class="mb-3 flex justify-between"><div class="skeleton-shimmer h-5 w-20 rounded-lg"></div><div class="skeleton-shimmer h-5 w-24 rounded-full"></div></div>
+          <div class="skeleton-shimmer mb-2 h-6 w-3/4 rounded-lg"></div>
+          <div class="skeleton-shimmer mb-4 h-4 w-1/2 rounded-md"></div>
+          <div class="skeleton-shimmer mb-4 h-16 w-full rounded-xl"></div>
+          <div class="mt-auto flex justify-between items-center"><div class="skeleton-shimmer h-7 w-24 rounded-lg"></div><div class="skeleton-shimmer h-10 w-28 rounded-xl"></div></div>
+        </div>
+      `;
+    }
+
+    function renderHomeFeatured() {
+      const container = document.getElementById('home-featured-grid');
+      container.innerHTML = GADGETS.slice(0, 3).map((g, i) => buildCardHTML(g, i)).join('');
+    }
+
+    function setQuickCategory(category) {
+      const select = document.getElementById('filter-category');
+      if (select) select.value = category;
+      document.querySelectorAll('#proto-category-pills button').forEach(btn => {
+        const match = btn.getAttribute('data-category') === category;
+        if (match) {
+          btn.className = 'btn-tactile shrink-0 px-4 py-2 rounded-xl transition font-bold shadow-2xs border border-line bg-[var(--cta)] text-white';
+        } else {
+          btn.className = 'btn-tactile shrink-0 px-4 py-2 rounded-xl transition font-semibold shadow-2xs border border-line bg-white dark:bg-slate-800 text-muted hover:text-ink';
+        }
+      });
+      renderCatalogGrid(true);
+    }
+
+    function renderCatalogGrid(useShimmer = false) {
+      const cat = document.getElementById('filter-category').value;
+      const q = document.getElementById('filter-query').value.toLowerCase().trim();
+      const availOnly = document.getElementById('filter-available').checked;
+      const sort = document.getElementById('filter-sort')?.value || 'price_desc';
+
+      const filtered = GADGETS.filter(g => {
+        if (cat && g.category !== cat) return false;
+        if (availOnly && g.stock <= 0) return false;
+        if (q && !(g.model.toLowerCase().includes(q) || g.color.toLowerCase().includes(q) || g.storage.toLowerCase().includes(q))) return false;
+        return true;
+      }).sort((a, b) => {
+        if (sort === 'price_asc') return a.daily - b.daily;
+        if (sort === 'stock_desc') return b.stock - a.stock;
+        if (sort === 'name_asc') return a.model.localeCompare(b.model);
+        return b.daily - a.daily;
+      });
+
+      document.getElementById('catalog-count').textContent = filtered.length;
+      const grid = document.getElementById('catalog-grid');
+      const paintCards = () => {
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-line bg-white dark:bg-slate-900 p-12 text-center"><p class="font-bold text-ink">Yah, unitnya belum ketemu nih</p><button onclick="resetCatalogFilters()" class="btn-sheen mt-3 rounded-xl bg-[var(--cta)] px-4 py-2 text-xs font-bold text-white">Reset Pencarian</button></div>';
+        } else {
+          grid.innerHTML = filtered.map((g, i) => buildCardHTML(g, i, true)).join('');
+        }
+      };
+
+      if (useShimmer) {
+        grid.innerHTML = Array.from({ length: Math.min(6, Math.max(3, filtered.length || 3)) }).map(buildSkeletonCardHTML).join('');
+        clearTimeout(window._shimmerTimer);
+        window._shimmerTimer = setTimeout(paintCards, 240);
+      } else {
+        paintCards();
+      }
+    }
+
+    function resetCatalogFilters() {
+      document.getElementById('filter-category').value = '';
+      document.getElementById('filter-query').value = '';
+      document.getElementById('filter-available').checked = false;
+      const sortEl = document.getElementById('filter-sort');
+      if (sortEl) sortEl.value = 'price_desc';
+      document.querySelectorAll('#proto-category-pills button').forEach(btn => {
+        const match = btn.getAttribute('data-category') === '';
+        if (match) {
+          btn.className = 'btn-tactile shrink-0 px-4 py-2 rounded-xl transition font-bold shadow-2xs border border-line bg-[var(--cta)] text-white';
+        } else {
+          btn.className = 'btn-tactile shrink-0 px-4 py-2 rounded-xl transition font-semibold shadow-2xs border border-line bg-white dark:bg-slate-800 text-muted hover:text-ink';
+        }
+      });
+      renderCatalogGrid(true);
+    }
+
+    function renderFaqAccordion() {
+      const container = document.getElementById('faq-container');
+      container.innerHTML = FAQS.map((f, idx) => {
+        const isOpen = appState.openFaq === idx;
+        return `
+          <div class="rounded-2xl border ${isOpen ? 'border-accent/50 bg-slate-50/70 dark:bg-slate-800/70 shadow-2xs' : 'border-line bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'} transition-all">
+            <button type="button" onclick="toggleFaq(${idx})" class="flex w-full items-center justify-between text-left gap-4 px-5 py-4 cursor-pointer group">
+              <span class="text-sm sm:text-base font-bold text-ink group-hover:text-accent">${f.q}</span>
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${isOpen ? 'border-accent bg-accent text-white' : 'border-line bg-white dark:bg-slate-800 text-muted dark:text-slate-300'}">${isOpen ? '−' : '+'}</span>
+            </button>
+            <div class="grid transition-all duration-300 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}">
+              <div class="overflow-hidden"><p class="px-5 pb-4 text-xs sm:text-sm leading-relaxed text-muted">${f.a}</p></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleFaq(idx) {
+      appState.openFaq = appState.openFaq === idx ? null : idx;
+      renderFaqAccordion();
+    }
+
+    function formatCountdownString() {
+      const diff = Math.max(0, activeEndTimestamp - Date.now());
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+      return `${d} hari ${h} jam ${m} menit ${s} detik lagi`;
+    }
+
+    function renderActiveRentalBanner() {
+      const box = document.getElementById('active-rental-banner');
+      const active = appState.user ? appState.orders.find(o => o.customer === appState.user.name && o.status === 'ACTIVE') : null;
+      if (active) {
+        box.innerHTML = `
+          <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-50/70 via-white to-white dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-900 border-l-4 border-l-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-xs font-extrabold text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-800/60">UNIT</span>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-800/60"><span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span> Lagi Kamu Pakai</span>
+                  <span class="text-xs text-muted font-mono">${active.id}</span>
+                </div>
+                <h3 class="text-base font-bold text-ink mt-1">${active.model} <span class="text-xs font-normal text-muted">(${active.spec})</span></h3>
+                <p class="text-xs text-emerald-900 dark:text-emerald-200 mt-1 flex flex-wrap items-center gap-1.5">
+                  <span>Sisa waktu sewa:</span>
+                  <strong id="live-rental-tick" class="font-mono bg-emerald-100/90 dark:bg-emerald-950/90 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-700/80 text-emerald-950 dark:text-emerald-200">${formatCountdownString()}</strong>
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openInvoiceById('${active.id}')" class="px-3.5 py-2 text-xs font-bold rounded-xl border border-line bg-white dark:bg-slate-800 text-ink hover:bg-slate-50 dark:hover:bg-slate-700 transition">Lihat Invoice</button>
+              <button onclick="navigate('orders')" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition">Pesanan Saya</button>
+            </div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-muted">INFO</span>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-ink">${appState.user ? 'Kamu lagi nggak ada jadwal sewa aktif nih' : 'Masuk akun yuk buat mulai nyewa gadget'}</h3>
+                <p class="text-xs text-muted">Pilih laptop, iPhone, atau iPad di katalog kapan aja kalau lagi butuh.</p>
+              </div>
+            </div>
+            <button onclick="navigate('catalog')" class="btn-sheen px-4 py-2 text-xs font-bold rounded-xl bg-ink text-white hover:bg-accent">Cari Gadget Yuk</button>
+          </div>
+        `;
+      }
+    }
+
+    setInterval(() => {
+      const tickEl = document.getElementById('live-rental-tick');
+      if (tickEl) tickEl.textContent = formatCountdownString();
+    }, 1000);
+
+    // AUTH FLOW
+    function openGooglePickerModal() {
+      document.getElementById('modal-google-picker').classList.remove('hidden');
+    }
+    function closeGooglePickerModal() {
+      document.getElementById('modal-google-picker').classList.add('hidden');
+    }
+
+    function loginCustomer(name, email, initials) {
+      appState.isAdmin = false;
+      appState.user = { name, email, initials };
+      closeGooglePickerModal();
+      showToast(`Halo ${name.split(' ')[0]}, selamat datang!`);
+      document.getElementById('prof-name').textContent = name;
+      document.getElementById('prof-email').textContent = email;
+      document.getElementById('prof-avatar').textContent = initials;
+      document.getElementById('prof-input-name').value = name;
+      renderActiveRentalBanner();
+
+      if (appState.view === 'login') navigate('home');
+      else if (appState.view === 'rent') openRentPage(appState.selectedGadgetId);
+      else updateNavbarUI();
+    }
+
+    function handleCustomEmailForm(e) {
+      e.preventDefault();
+      const val = document.getElementById('login-email-input').value.trim();
+      if (!val || !val.includes('@')) {
+        openGooglePickerModal();
+        return;
+      }
+      const name = val.split('@')[0];
+      loginCustomer(name, val, name.slice(0, 2).toUpperCase());
+    }
+
+    function toggleAdminLoginBox() {
+      document.getElementById('admin-login-box').classList.toggle('hidden');
+    }
+
+    function handleAdminLoginSubmit(e) {
+      e.preventDefault();
+      appState.isAdmin = true;
+      appState.user = null;
+      showToast('Berhasil masuk sebagai Staff Toko');
+      navigate('admin');
+    }
+
+    function switchToAdminDemo() {
+      appState.isAdmin = true;
+      appState.user = null;
+      showToast('Masuk ke Dashboard Staff Toko');
+      navigate('admin');
+    }
+
+    function logoutUser() {
+      appState.user = null;
+      appState.isAdmin = false;
+      closeDropdown();
+      showToast('Kamu udah keluar dari akun');
+      renderActiveRentalBanner();
+      navigate('home');
+    }
+
+    function getProtoBoxInclusions(category) {
+      const cat = (category || '').toLowerCase();
+      if (cat.includes('laptop')) return ['Unit Laptop', 'Charger Original', 'Kabel Power', 'Tas / Sleeve Pelindung'];
+      if (cat.includes('tablet')) return ['Unit Tablet', 'Charger & Kabel Original', 'Case Pelindung'];
+      return ['Unit Smartphone', 'Kabel Data Original', 'Adapter Fast-Charge', 'Case Pelindung'];
+    }
+
+    // RENT & BOOKING FLOW
+    function openRentPage(gadgetId) {
+      appState.selectedGadgetId = gadgetId;
+      appState._calMonthOffset = 0;
+      appState._calPickingEnd = false;
+      const g = GADGETS.find(item => item.id === gadgetId) || GADGETS[0];
+
+      const rentImgEl = document.getElementById('rent-unit-img');
+      const rentFallbackEl = document.getElementById('rent-unit-fallback');
+      rentImgEl.style.display = 'block';
+      rentFallbackEl.style.display = 'none';
+      rentImgEl.src = resolveGadgetImg(g.img);
+      rentImgEl.alt = g.model;
+      document.getElementById('rent-unit-category-label').textContent = g.category;
+      document.getElementById('rent-unit-cat').textContent = g.category;
+      document.getElementById('rent-unit-stock').textContent = `Ready ${g.stock} unit`;
+      document.getElementById('rent-unit-model').textContent = g.model;
+      document.getElementById('rent-unit-spec').textContent = `${g.storage} · ${g.color}`;
+      document.getElementById('rent-unit-desc').textContent = g.desc;
+      document.getElementById('rent-price-daily').textContent = formatIDR(g.daily) + ' /hari';
+      document.getElementById('rent-price-weekly').textContent = formatIDR(g.weekly) + ' /mgg';
+      document.getElementById('rent-price-monthly').textContent = formatIDR(g.monthly) + ' /bln';
+
+      const incEl = document.getElementById('rent-box-inclusions');
+      if (incEl) {
+        incEl.innerHTML = getProtoBoxInclusions(g.category)
+          .map(item => `<span class="rounded-md bg-slate-50 dark:bg-slate-800 border border-line px-2 py-0.5 text-[10px] font-medium text-muted">${item}</span>`)
+          .join('');
+      }
+
+      const today = new Date();
+      const end = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
+      document.getElementById('bf-start-date').value = today.toISOString().slice(0, 10);
+      document.getElementById('bf-end-date').value = end.toISOString().slice(0, 10);
+
+      const gate = document.getElementById('rent-guest-gate');
+      const form = document.getElementById('rent-booking-form');
+
+      if (!appState.user && !appState.isAdmin) {
+        gate.classList.remove('hidden');
+        form.classList.add('hidden');
+      } else {
+        gate.classList.add('hidden');
+        form.classList.remove('hidden');
+        const nm = appState.user ? appState.user.name : 'Petugas Toko';
+        document.getElementById('bf-cust-name').textContent = `Penyewa: ${nm}`;
+      }
+
+      document.getElementById('bf-calendar-panel')?.classList.add('hidden');
+      const calBtn = document.getElementById('bf-cal-toggle');
+      if (calBtn) calBtn.textContent = 'Lihat Kalender Ketersediaan';
+
+      recalcRentEstimate();
+      navigate('rent');
+    }
+
+    function toggleRentCalendar() {
+      const panel = document.getElementById('bf-calendar-panel');
+      const btn = document.getElementById('bf-cal-toggle');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isHidden);
+      if (btn) btn.textContent = isHidden ? 'Tutup Kalender' : 'Lihat Kalender Ketersediaan';
+      if (isHidden) renderRentCalendar();
+    }
+
+    function shiftRentCalMonth(delta) {
+      appState._calMonthOffset = Math.max(0, (appState._calMonthOffset || 0) + delta);
+      renderRentCalendar();
+    }
+
+    function selectRentCalDate(dayStr) {
+      const startInput = document.getElementById('bf-start-date');
+      const endInput = document.getElementById('bf-end-date');
+      const bookedRanges = appState.orders.filter(o => o.gadgetId === appState.selectedGadgetId && o.status !== 'CANCELLED' && o.status !== 'COMPLETED');
+      const hasOverlap = (a, b) => bookedRanges.some(r => a < r.end && b > r.start);
+
+      const addDays = (str, n) => {
+        const [y, m, d] = str.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + n);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      };
+
+      if (!appState._calPickingEnd || dayStr <= startInput.value) {
+        startInput.value = dayStr;
+        endInput.value = addDays(dayStr, 1);
+        appState._calPickingEnd = true;
+      } else if (hasOverlap(startInput.value, dayStr)) {
+        showToast('Rentang melewati jadwal terisi, pilih ulang tanggal.');
+        startInput.value = dayStr;
+        endInput.value = addDays(dayStr, 1);
+        appState._calPickingEnd = true;
+      } else {
+        endInput.value = dayStr;
+        appState._calPickingEnd = false;
+      }
+      recalcRentEstimate();
+      renderRentCalendar();
+    }
+
+    function renderRentCalendar() {
+      const panel = document.getElementById('bf-calendar-panel');
+      if (!panel) return;
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const viewDate = new Date(now.getFullYear(), now.getMonth() + (appState._calMonthOffset || 0), 1);
+      const y = viewDate.getFullYear();
+      const m = viewDate.getMonth();
+      const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+      const totalDays = new Date(y, m + 1, 0).getDate();
+      const monthLabel = viewDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const startVal = document.getElementById('bf-start-date').value;
+      const endVal = document.getElementById('bf-end-date').value;
+      const bookedRanges = appState.orders.filter(o => o.gadgetId === appState.selectedGadgetId && o.status !== 'CANCELLED' && o.status !== 'COMPLETED');
+
+      let cellsHtml = '';
+      for (let i = 0; i < offset; i++) cellsHtml += '<span></span>';
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isPast = ds < todayStr;
+        const booked = bookedRanges.some(r => ds >= r.start && ds < r.end);
+        const isEdge = ds === startVal || ds === endVal;
+        const inRange = ds > startVal && ds < endVal;
+        const cls = booked
+          ? 'bg-rose-100 text-rose-500 line-through cursor-not-allowed'
+          : isPast
+          ? 'text-slate-300 cursor-not-allowed'
+          : isEdge
+          ? 'bg-accent text-white font-bold cursor-pointer'
+          : inRange
+          ? 'bg-teal-100 text-teal-900 font-semibold cursor-pointer'
+          : 'bg-white dark:bg-slate-800 text-ink hover:border-accent border border-transparent cursor-pointer';
+        cellsHtml += `<button type="button" ${isPast || booked ? 'disabled' : `onclick="selectRentCalDate('${ds}')"`} class="h-7 rounded-lg text-[11px] transition ${cls}">${d}</button>`;
+      }
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between">
+          <button type="button" ${appState._calMonthOffset <= 0 ? 'disabled' : 'onclick="shiftRentCalMonth(-1)"'} class="rounded-lg border border-line bg-white dark:bg-slate-800 px-2 py-1 font-bold text-ink disabled:opacity-35 cursor-pointer">←</button>
+          <p class="font-bold text-ink capitalize">${monthLabel}</p>
+          <button type="button" onclick="shiftRentCalMonth(1)" class="rounded-lg border border-line bg-white dark:bg-slate-800 px-2 py-1 font-bold text-ink cursor-pointer">→</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-muted">
+          <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center">${cellsHtml}</div>
+        <div class="flex items-center justify-between pt-1 border-t border-line/70 text-[10px] text-muted">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded bg-accent"></span> Dipilih</span>
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded bg-rose-200"></span> Terisi</span>
+          </div>
+          <span>${appState._calPickingEnd ? 'Pilih tanggal selesai' : 'Klik tanggal mulai'}</span>
+        </div>
+      `;
+    }
+
+    function recalcRentEstimate() {
+      const g = GADGETS.find(item => item.id === appState.selectedGadgetId) || GADGETS[0];
+      const s = new Date(document.getElementById('bf-start-date').value);
+      const e = new Date(document.getElementById('bf-end-date').value);
+      let days = Math.round((e - s) / (1000 * 60 * 60 * 24));
+      if (isNaN(days) || days < 1) days = 1;
+
+      let total = days * g.daily;
+      let pkg = 'Harian';
+      let note = `${formatIDR(g.daily)} × ${days} hari`;
+
+      if (days >= 30) {
+        pkg = 'Bulanan (Hemat 35%)';
+        total = Math.round((g.monthly / 30) * days);
+        note = `Masuk harga paket bulanan (${days} hari)`;
+      } else if (days >= 7) {
+        pkg = 'Mingguan (Hemat 15%)';
+        total = Math.round((g.weekly / 7) * days);
+        note = `Masuk harga paket mingguan (${days} hari)`;
+      }
+
+      document.getElementById('bf-calc-days').textContent = `${days} Hari`;
+      document.getElementById('bf-calc-pkg').textContent = pkg;
+      document.getElementById('bf-calc-note').textContent = note;
+      const totalEl = document.getElementById('bf-calc-total');
+      totalEl.textContent = formatIDR(total);
+      totalEl.classList.remove('animate-price-pop');
+      void totalEl.offsetWidth;
+      totalEl.classList.add('animate-price-pop');
+
+      appState._pendingCalc = { days, total, pkg };
+    }
+
+    function toggleDeliveryAddress() {
+      const val = document.querySelector('input[name="bf-delivery"]:checked').value;
+      document.getElementById('bf-address').classList.toggle('hidden', val !== 'DELIVERY');
+    }
+
+    function togglePaymentGuide() {
+      const val = document.querySelector('input[name="bf-payment"]:checked').value;
+      document.getElementById('bf-cash-note').classList.toggle('hidden', val !== 'CASH');
+    }
+
+    function initiateBookingTerms(e) {
+      e.preventDefault();
+      document.getElementById('terms-agree-check').checked = false;
+      document.getElementById('modal-terms').classList.remove('hidden');
+    }
+
+    function closeTermsModal() {
+      document.getElementById('modal-terms').classList.add('hidden');
+    }
+
+    function confirmBookingSubmit() {
+      if (!document.getElementById('terms-agree-check').checked) {
+        showToast('Centang persetujuan aturan sewa dulu ya');
+        return;
+      }
+      closeTermsModal();
+
+      const g = GADGETS.find(item => item.id === appState.selectedGadgetId) || GADGETS[0];
+      const payment = document.querySelector('input[name="bf-payment"]:checked').value;
+      const delivery = document.querySelector('input[name="bf-delivery"]:checked').value;
+      const addr = document.getElementById('bf-address').value;
+      const calc = appState._pendingCalc || { days: 3, total: g.daily * 3 };
+
+      const newOrder = {
+        id: 'INV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(10 + Math.random() * 89),
+        gadgetId: g.id,
+        model: g.model,
+        spec: `${g.storage} · ${g.color}`,
+        start: document.getElementById('bf-start-date').value,
+        end: document.getElementById('bf-end-date').value,
+        days: calc.days,
+        total: calc.total,
+        payment: payment,
+        paid: false,
+        status: 'PENDING',
+        delivery: delivery === 'DELIVERY' ? `Diantar ke: ${addr}` : 'Ambil di Toko (Depok)',
+        customer: appState.user ? appState.user.name : 'Penyewa Grent',
+        email: appState.user ? appState.user.email : 'guest@grent.id'
+      };
+
+      appState.orders.unshift(newOrder);
+      appState.activeBooking = newOrder;
+
+      if (payment === 'QRIS') {
+        document.getElementById('qris-amount').textContent = formatIDR(newOrder.total);
+        const btn = document.getElementById('qris-confirm-btn');
+        btn.disabled = false;
+        btn.textContent = '✓ Saya Sudah Bayar';
+        document.getElementById('modal-qris').classList.remove('hidden');
+      } else {
+        showToast('Pesanan dibuat! Tunjukin invoice ini pas ambil unit ya.');
+        renderActiveRentalBanner();
+        navigate('invoice');
+      }
+    }
+
+    function closeQrisModal() {
+      document.getElementById('modal-qris').classList.add('hidden');
+      navigate('orders');
+    }
+
+    function verifyQrisPayment() {
+      const btn = document.getElementById('qris-confirm-btn');
+      btn.disabled = true;
+      btn.textContent = 'Lagi ngecek pembayaran...';
+      setTimeout(() => {
+        if (appState.activeBooking) {
+          appState.activeBooking.paid = true;
+          appState.activeBooking.status = 'ACTIVE';
+        }
+        btn.innerHTML = '<span class="inline-flex items-center justify-center gap-2"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path class="animate-check-draw" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg><span>Pembayaran Diterima</span></span>';
+        setTimeout(() => {
+          document.getElementById('modal-qris').classList.add('hidden');
+          showToast('Sip! Pembayaran masuk, unit langsung kita siapin.');
+          renderActiveRentalBanner();
+          navigate('invoice');
+        }, 550);
+      }, 450);
+    }
+
+    function openInvoiceById(orderId) {
+      appState.activeBooking = appState.orders.find(o => o.id === orderId) || appState.orders[0];
+      navigate('invoice');
+    }
+
+    function renderInvoice() {
+      const inv = appState.activeBooking || appState.orders[0];
+      document.getElementById('inv-code').textContent = inv.id;
+      document.getElementById('inv-cust-name').textContent = inv.customer;
+      document.getElementById('inv-cust-email').textContent = inv.email;
+      document.getElementById('inv-dates').textContent = `${inv.start} – ${inv.end} (${inv.days} Hari)`;
+      document.getElementById('inv-delivery').textContent = inv.delivery;
+      document.getElementById('inv-unit-model').textContent = inv.model;
+      document.getElementById('inv-unit-spec').textContent = inv.spec;
+      document.getElementById('inv-unit-days').textContent = `${inv.days} Hari`;
+      document.getElementById('inv-unit-total').textContent = formatIDR(inv.total);
+      document.getElementById('inv-grand-total').textContent = formatIDR(inv.total);
+
+      const badge = document.getElementById('inv-status-badge');
+      if (inv.paid) {
+        badge.className = 'mt-2 inline-block rounded-full bg-emerald-100 text-emerald-800 px-3 py-0.5 text-[11px] font-bold';
+        badge.textContent = `LUNAS (${inv.payment})`;
+      } else {
+        badge.className = 'mt-2 inline-block rounded-full bg-amber-100 text-amber-800 px-3 py-0.5 text-[11px] font-bold';
+        badge.textContent = `MENUNGGU BAYAR (${inv.payment})`;
+      }
+    }
+
+    function renderOrderStepper(status) {
+      if (status === 'CANCELLED') {
+        return `
+          <div class="mt-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/40 p-2.5 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+            <span class="font-bold">✕ Booking Dibatalkan:</span>
+            <span>Jadwal sewa dilepas & stok unit dikembalikan ke katalog publik.</span>
+          </div>
+        `;
+      }
+      const stages = [
+        { key: 'PENDING', label: 'Dipesan', sub: 'Tercatat' },
+        { key: 'CONFIRMED', label: 'Disetujui', sub: 'Admin' },
+        { key: 'ACTIVE', label: 'Dipakai', sub: 'Serah Terima' },
+        { key: 'COMPLETED', label: 'Selesai', sub: 'Kembali' }
+      ];
+      const ranks = { PENDING: 0, CONFIRMED: 1, ACTIVE: 2, COMPLETED: 3 };
+      const currentRank = ranks[status] ?? (status === 'ACTIVE' ? 2 : 0);
+
+      return `
+        <div class="mt-4 pt-3 border-t border-line">
+          <div class="grid grid-cols-4 gap-2 text-center">
+            ${stages.map((stage, idx) => {
+              const isPassed = idx < currentRank;
+              const isCurrent = idx === currentRank;
+              let dotBg = 'bg-slate-200 dark:bg-slate-700 text-slate-500';
+              let textCls = 'text-muted';
+
+              if (isCurrent) {
+                dotBg = 'bg-emerald-600 text-white ring-4 ring-emerald-100 dark:ring-emerald-950/60 font-bold';
+                textCls = 'text-emerald-700 dark:text-emerald-400 font-bold';
+              } else if (isPassed) {
+                dotBg = 'bg-emerald-500 text-white font-bold';
+                textCls = 'text-ink font-semibold';
+              }
+
+              return `
+                <div class="flex flex-col items-center">
+                  <div class="h-6 w-6 rounded-full flex items-center justify-center text-[10px] mb-1.5 transition-all ${dotBg}">
+                    ${isPassed ? '✓' : (idx + 1)}
+                  </div>
+                  <span class="text-[11px] leading-tight ${textCls}">${stage.label}</span>
+                  <span class="text-[9px] text-muted hidden sm:inline">${stage.sub}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function copyOrderId(id, btn) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(id).catch(() => {});
+      }
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '✓ Tersalin!';
+      btn.classList.add('text-emerald-600', 'font-bold');
+      showToast(`ID Booking ${id} berhasil disalin!`);
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.classList.remove('text-emerald-600', 'font-bold');
+      }, 1800);
+    }
+
+    let _orderToCancelId = null;
+    function openCancelModal(id) {
+      _orderToCancelId = id;
+      document.getElementById('cancel-order-id-label').textContent = id;
+      document.getElementById('cancel-reason-input').value = '';
+      document.getElementById('cancel-order-modal').classList.remove('hidden');
+    }
+
+    function closeCancelModal() {
+      _orderToCancelId = null;
+      document.getElementById('cancel-order-modal').classList.add('hidden');
+    }
+
+    function confirmCancelOrder() {
+      if (!_orderToCancelId) return;
+      const o = appState.orders.find(x => x.id === _orderToCancelId);
+      if (o) {
+        o.status = 'CANCELLED';
+        const g = GADGETS.find(item => item.id === o.gadgetId);
+        if (g) g.stock += 1;
+        showToast('Booking berhasil dibatalkan. Stok unit dikembalikan.');
+        renderOrdersList();
+      }
+      closeCancelModal();
+    }
+
+    function applyProtoTheme(isDark) {
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('proto-theme-sun')?.classList.remove('hidden');
+        document.getElementById('proto-theme-moon')?.classList.add('hidden');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('proto-theme-sun')?.classList.add('hidden');
+        document.getElementById('proto-theme-moon')?.classList.remove('hidden');
+      }
+      if (typeof updateNavbarUI === 'function') {
+        updateNavbarUI();
+      }
+    }
+
+    function toggleProtoTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      localStorage.setItem('grent-proto-theme', isDark ? 'dark' : 'light');
+      applyProtoTheme(isDark);
+      showToast(isDark ? 'Mode gelap aktif' : 'Mode terang aktif');
+    }
+
+    function renderOrdersList() {
+      const container = document.getElementById('orders-list');
+      const list = appState.user ? appState.orders.filter(o => o.customer === appState.user.name) : [];
+      if (list.length === 0) {
+        container.innerHTML = '<div class="rounded-2xl border border-line bg-white dark:bg-slate-900 p-10 text-center text-xs text-muted">Belum ada riwayat sewa nih. Yuk coba sewa unit pertamamu!</div>';
+        return;
+      }
+      container.innerHTML = list.map((o, idx) => {
+        let label = o.status === 'CANCELLED' ? 'Dibatalkan' : (o.paid ? (o.status === 'COMPLETED' ? 'Selesai' : 'Lunas · Lagi Dipakai') : 'Menunggu Bayar di Kasir');
+        let badgeCls = o.status === 'CANCELLED' ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300' : (o.status === 'COMPLETED' ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' : (o.paid ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'));
+        const canCancel = o.status === 'PENDING' && !o.paid;
+
+        return `
+          <div class="animate-card-stagger rounded-2xl border border-line bg-white dark:bg-slate-900 p-5 shadow-2xs text-xs space-y-4" style="animation-delay: ${idx * 60}ms;">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="font-mono font-bold text-ink">${o.id}</span>
+                  <button type="button" onclick="copyOrderId('${o.id}', this)" title="Salin ID Booking" class="btn-tactile text-[11px] text-muted hover:text-ink px-2 py-0.5 rounded border border-line bg-slate-50 dark:bg-slate-800 cursor-pointer">
+                    Salin
+                  </button>
+                  <span class="rounded-full px-2.5 py-0.5 font-bold ${badgeCls}">${label}</span>
+                </div>
+                <h3 class="text-base font-bold text-ink">${o.model}</h3>
+                <p class="text-muted mt-0.5">${o.start} s/d ${o.end} (${o.days} hari)</p>
+              </div>
+              <div class="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                <p class="text-lg font-black text-ink">${formatIDR(o.total)}</p>
+                <div class="flex items-center gap-2">
+                  ${canCancel ? `
+                    <button type="button" onclick="openCancelModal('${o.id}')" class="btn-tactile rounded-xl border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3 py-1.5 font-bold cursor-pointer">
+                      Batalkan
+                    </button>
+                  ` : ''}
+                  <button type="button" onclick="openInvoiceById('${o.id}')" class="btn-tactile rounded-xl border border-line hover:border-ink px-3.5 py-1.5 font-bold text-ink bg-slate-50 dark:bg-slate-800 cursor-pointer">
+                    Lihat Invoice ↗
+                  </button>
+                </div>
+              </div>
+            </div>
+            ${renderOrderStepper(o.status)}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveProfileMock(e) {
+      e.preventDefault();
+      if (appState.user) {
+        appState.user.name = document.getElementById('prof-input-name').value;
+        document.getElementById('prof-name').textContent = appState.user.name;
+        updateNavbarUI();
+      }
+      showToast('Data profil kamu udah kesimpan!');
+    }
+
+    function setAdminStatusFilter(statusKey) {
+      appState.adminStatusFilter = statusKey;
+      renderAdminDashboard();
+    }
+
+    function renderAdminDashboard() {
+      const pendingCount = appState.orders.filter(o => !o.paid).length;
+      document.getElementById('adm-stat-total').textContent = `${appState.orders.length} Pesanan`;
+      document.getElementById('adm-stat-pending').textContent = `${pendingCount} Pesanan`;
+
+      const statusOptions = [
+        { key: 'ALL', label: 'Semua' },
+        { key: 'PENDING', label: 'PENDING' },
+        { key: 'ACTIVE', label: 'ACTIVE' },
+        { key: 'COMPLETED', label: 'COMPLETED' },
+        { key: 'CANCELLED', label: 'CANCELLED' }
+      ];
+      const pillsEl = document.getElementById('adm-status-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = statusOptions.map(opt => {
+          const cnt = opt.key === 'ALL'
+            ? appState.orders.length
+            : appState.orders.filter(o => o.status === opt.key).length;
+          const active = (appState.adminStatusFilter || 'ALL') === opt.key;
+          return `<button type="button" onclick="setAdminStatusFilter('${opt.key}')" class="btn-tactile rounded-xl px-3 py-1.5 text-[11px] font-bold border transition cursor-pointer ${active ? 'border-[var(--cta)] bg-[var(--cta)] text-white' : 'border-line bg-slate-50 dark:bg-slate-800 text-muted hover:text-ink'}">${opt.label} (${cnt})</button>`;
+        }).join('');
+      }
+
+      const q = (document.getElementById('adm-search')?.value || '').trim().toLowerCase();
+      const filteredOrders = appState.orders.filter(o => {
+        if ((appState.adminStatusFilter || 'ALL') !== 'ALL' && o.status !== appState.adminStatusFilter) return false;
+        if (!q) return true;
+        return (
+          o.id.toLowerCase().includes(q) ||
+          o.customer.toLowerCase().includes(q) ||
+          o.email.toLowerCase().includes(q) ||
+          o.model.toLowerCase().includes(q)
+        );
+      });
+
+      const table = document.getElementById('admin-orders-table');
+      if (filteredOrders.length === 0) {
+        table.innerHTML = '<div class="rounded-xl border border-dashed border-line p-8 text-center text-xs text-muted">Tidak ada pesanan yang cocok dengan filter pencarian.</div>';
+        return;
+      }
+
+      table.innerHTML = filteredOrders.map(o => `
+        <div class="rounded-xl border border-line bg-slate-50/60 p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div>
+            <p class="font-bold text-ink text-sm">${o.customer} <span class="font-normal text-muted">(${o.email})</span></p>
+            <p class="text-muted mt-0.5">${o.model} · ${o.start} s/d ${o.end} · <strong>${formatIDR(o.total)}</strong> (${o.payment})</p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${!o.paid
+              ? `<button onclick="adminConfirmCash('${o.id}')" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 font-bold text-white">✓ Konfirmasi Lunas Cash</button>`
+              : `<span class="rounded-lg bg-emerald-100 text-emerald-800 px-2.5 py-1 font-bold">Lunas · ${o.status === 'COMPLETED' ? 'Selesai' : 'Aktif'}</span>`
+            }
+            ${o.status === 'ACTIVE'
+              ? `<button onclick="adminCompleteOrder('${o.id}')" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 font-bold text-white">↩ Unit Kembali</button>`
+              : ''
+            }
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adminConfirmCash(id) {
+      const o = appState.orders.find(x => x.id === id);
+      if (o) {
+        o.paid = true;
+        o.status = 'ACTIVE';
+        showToast(`Pembayaran Cash ${id} udah dikonfirmasi!`);
+        renderAdminDashboard();
+      }
+    }
+
+    function adminCompleteOrder(id) {
+      const o = appState.orders.find(x => x.id === id);
+      if (o) {
+        o.status = 'COMPLETED';
+        showToast(`Unit ${id} udah kembali & masuk stok lagi.`);
+        renderAdminDashboard();
+      }
+    }
+
+    function exportAdminOrdersCSV() {
+      const headers = ['ID Booking', 'Pelanggan', 'Email', 'Unit Gadget', 'Mulai', 'Selesai', 'Durasi (Hari)', 'Total (Rp)', 'Metode Bayar', 'Status Bayar', 'Status Sewa'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = appState.orders.map(o => [
+        o.id, o.customer, o.email, o.model, o.start, o.end, o.days, o.total, o.payment, o.paid ? 'Lunas' : 'Belum Bayar', o.status
+      ].map(esc).join(','));
+      const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Grent_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Rekap laporan CSV berhasil diunduh.');
+    }
+
+    // INIT
+    const savedProtoTheme = localStorage.getItem('grent-proto-theme');
+    applyProtoTheme(savedProtoTheme === 'dark' || (!savedProtoTheme && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    renderHomeFeatured();
+    renderFaqAccordion();
+    renderActiveRentalBanner();
+    updateNavbarUI();
+    window.addEventListener('resize', updateNavbarUI, { passive: true });
+
+    // Scroll reveal per section
+    if ('IntersectionObserver' in window) {
+      const revealObs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      document.querySelectorAll('.scroll-reveal').forEach(el => revealObs.observe(el));
+    } else {
+      document.querySelectorAll('.scroll-reveal').forEach(el => el.classList.add('is-visible'));
+    }
+
+    // Scroll progress bar & scroll spy navbar
+    window.addEventListener('scroll', () => {
+      const progressBar = document.getElementById('scroll-progress-bar');
+      if (progressBar) {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        progressBar.style.transform = `scaleX(${docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0})`;
+      }
+
+      if (appState.view !== 'home') return;
+      const promoEl = document.getElementById('promo');
+      const caraSewaEl = document.getElementById('cara-sewa');
+      if (!promoEl || !caraSewaEl) return;
+
+      const promoRect = promoEl.getBoundingClientRect();
+      const caraSewaRect = caraSewaEl.getBoundingClientRect();
+      const triggerOffset = 180;
+
+      if (caraSewaRect.top <= triggerOffset && caraSewaRect.bottom >= triggerOffset) {
+        if (appState.activeNav !== 'cara-sewa') {
+          appState.activeNav = 'cara-sewa';
+          updateNavbarUI();
+        }
+      } else if (promoRect.top <= triggerOffset && promoRect.bottom >= triggerOffset) {
+        if (appState.activeNav !== 'promo') {
+          appState.activeNav = 'promo';
+          updateNavbarUI();
+        }
+      } else if (window.scrollY < 250) {
+        if (appState.activeNav !== 'home') {
+          appState.activeNav = 'home';
+          updateNavbarUI();
+        }
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>

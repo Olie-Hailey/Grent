@@ -3,17 +3,33 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminApi, getCustomerSession, getSession } from "@/lib/auth";
 import { calculateRentalPrice, daysBetween } from "@/lib/utils";
 import { getCustomerProfileByEmail } from "@/lib/customer-profile";
+import { expireOverdueRentals, formatShortDateID } from "@/lib/rental-lifecycle";
+
+class BookingConflictError extends Error {
+  statusCode: number;
+  constructor(message: string, statusCode = 409) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
 
 export async function GET() {
   const auth = await requireAdminApi();
   if (auth instanceof Response) return auth;
 
+  await expireOverdueRentals();
+
   const rentals = await prisma.rental.findMany({
-    include: { phone: true },
+    include: { gadget: true },
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json(rentals);
+  const formatted = rentals.map((r) => ({
+    ...r,
+    phone: r.gadget, // kompatibilitas ke belakang
+  }));
+
+  return NextResponse.json(formatted);
 }
 
 export async function POST(request: Request) {
@@ -34,6 +50,9 @@ export async function POST(request: Request) {
       );
     }
 
+    // Bebaskan dulu pesanan yang lewat batas bayar 24 jam agar stok akurat
+    await expireOverdueRentals();
+
     // Wajib melengkapi data profil diri & foto KTP sebelum memesan
     if (customer) {
       const profile = await getCustomerProfileByEmail(customer.email);
@@ -49,11 +68,14 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
+    const gadgetId = String(body.gadgetId || body.phoneId || "").trim();
+    const cleanName = String(body.customerName || "").trim();
+    const cleanPhone = String(body.customerPhone || "").trim();
+    // Paksa email pelanggan dari sesi login agar tidak bisa dipalsukan lewat body
+    const resolvedEmail = customer
+      ? customer.email.trim().toLowerCase()
+      : String(body.customerEmail || "").trim().toLowerCase();
     const {
-      phoneId,
-      customerName,
-      customerPhone,
-      customerEmail,
       startDate,
       endDate,
       rentalPackage = "HARIAN",
@@ -64,10 +86,10 @@ export async function POST(request: Request) {
     } = body;
 
     if (
-      !phoneId ||
-      !customerName ||
-      !customerPhone ||
-      !customerEmail ||
+      !gadgetId ||
+      !cleanName ||
+      !cleanPhone ||
+      !resolvedEmail ||
       !startDate ||
       !endDate
     ) {
@@ -77,13 +99,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const phone = await prisma.phone.findUnique({ where: { id: phoneId } });
-    if (!phone || !phone.isActive) {
-      return NextResponse.json({ error: "Gadget tidak ditemukan" }, { status: 404 });
-    }
-
-    if (phone.stock < 1) {
-      return NextResponse.json({ error: "Stok gadget habis" }, { status: 400 });
+    if (cleanPhone.length < 8 || cleanPhone.length > 20) {
+      return NextResponse.json(
+        { error: "Format nomor telepon tidak valid (8–20 karakter)." },
+        { status: 400 }
+      );
     }
 
     const start = new Date(startDate);
@@ -93,6 +113,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Tanggal tidak valid" }, { status: 400 });
     }
 
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    if (start < startOfToday) {
+      return NextResponse.json(
+        { error: "Tanggal mulai sewa tidak boleh di masa lalu." },
+        { status: 400 }
+      );
+    }
+
     if (end <= start) {
       return NextResponse.json(
         { error: "Tanggal selesai harus setelah tanggal mulai" },
@@ -100,30 +129,80 @@ export async function POST(request: Request) {
       );
     }
 
+    if (deliveryMethod === "DELIVERY" && !String(deliveryAddress || "").trim()) {
+      return NextResponse.json(
+        { error: "Alamat pengantaran wajib diisi untuk metode kurir." },
+        { status: 400 }
+      );
+    }
+
     const days = daysBetween(start, end);
-    const { total: totalPrice } = calculateRentalPrice(
-      phone.dailyPrice,
-      days,
-      rentalPackage as "HARIAN" | "MINGGUAN" | "BULANAN",
-      phone.weeklyPrice,
-      phone.monthlyPrice
-    );
+    let effectivePkg: "HARIAN" | "MINGGUAN" | "BULANAN" =
+      rentalPackage === "BULANAN" || rentalPackage === "MINGGUAN"
+        ? rentalPackage
+        : "HARIAN";
+
+    if (days >= 30 && effectivePkg === "HARIAN") {
+      effectivePkg = "BULANAN";
+    } else if (days >= 7 && days < 30 && effectivePkg === "HARIAN") {
+      effectivePkg = "MINGGUAN";
+    }
 
     // Masa kadaluarsa pembayaran: 24 jam dari pemesanan
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     const rental = await prisma.$transaction(async (tx) => {
+      const gadget = await tx.gadget.findUnique({ where: { id: gadgetId } });
+      if (!gadget || !gadget.isActive) {
+        throw new BookingConflictError("Gadget tidak ditemukan", 404);
+      }
+
+      if (gadget.stock < 1) {
+        throw new BookingConflictError("Stok gadget habis", 400);
+      }
+
+      // Validasi anti double-booking (cek rentang tanggal bertumpuk) di sisi server
+      const overlapping = await tx.rental.findFirst({
+        where: {
+          gadgetId,
+          status: { in: ["PENDING", "APPROVED", "ACTIVE"] },
+          startDate: { lt: end },
+          endDate: { gt: start },
+        },
+        select: { id: true, startDate: true, endDate: true },
+      });
+
+      if (overlapping) {
+        throw new BookingConflictError(
+          `Jadwal sewa bertabrakan: unit ini sudah dipesan pada periode ${formatShortDateID(
+            overlapping.startDate
+          )} s.d. ${formatShortDateID(
+            overlapping.endDate
+          )}. Silakan pilih rentang tanggal lain.`,
+          409
+        );
+      }
+
+      const { total: totalPrice } = calculateRentalPrice(
+        gadget.dailyPrice,
+        days,
+        effectivePkg,
+        gadget.weeklyPrice,
+        gadget.monthlyPrice
+      );
+
       const created = await tx.rental.create({
         data: {
-          phoneId,
-          customerName: String(customerName).trim(),
-          customerPhone: String(customerPhone).trim(),
-          customerEmail: String(customerEmail).trim(),
+          gadgetId,
+          customerName: cleanName,
+          customerPhone: cleanPhone,
+          customerEmail: resolvedEmail,
           startDate: start,
           endDate: end,
-          rentalPackage: String(rentalPackage),
-          deliveryMethod: String(deliveryMethod),
-          deliveryAddress: deliveryAddress ? String(deliveryAddress).trim() : null,
+          rentalPackage: effectivePkg,
+          deliveryMethod: deliveryMethod === "DELIVERY" ? "DELIVERY" : "PICKUP",
+          deliveryAddress:
+            deliveryMethod === "DELIVERY" ? String(deliveryAddress).trim() : null,
           paymentMethod: paymentMethod === "QRIS" ? "QRIS" : "CASH",
           paymentStatus: "UNPAID",
           expiresAt,
@@ -131,19 +210,28 @@ export async function POST(request: Request) {
           notes: notes ? String(notes).trim() : null,
           status: "PENDING",
         },
-        include: { phone: true },
+        include: { gadget: true },
       });
 
-      await tx.phone.update({
-        where: { id: phoneId },
+      await tx.gadget.update({
+        where: { id: gadgetId },
         data: { stock: { decrement: 1 } },
       });
 
-      return created;
+      return {
+        ...created,
+        phone: created.gadget, // kompatibilitas ke belakang
+      };
     });
 
     return NextResponse.json(rental, { status: 201 });
-  } catch {
+  } catch (error) {
+    if (error instanceof BookingConflictError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.statusCode }
+      );
+    }
     return NextResponse.json({ error: "Gagal membuat booking" }, { status: 500 });
   }
 }

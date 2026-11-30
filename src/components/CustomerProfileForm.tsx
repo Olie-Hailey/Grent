@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/ToastProvider";
 import type { CustomerPayload } from "@/lib/auth";
 import type { CustomerProfileData } from "@/lib/customer-profile";
 
@@ -18,6 +19,7 @@ export function CustomerProfileForm({
   nextUrl,
 }: Props) {
   const router = useRouter();
+  const { showToast } = useToast();
 
   const [name, setName] = useState(initialProfile?.name || customer.name || "");
   const [phone, setPhone] = useState(initialProfile?.phone || "");
@@ -48,6 +50,7 @@ export function CustomerProfileForm({
   async function handleFileUpload(file: File, type: "avatar" | "ktp") {
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("kind", type);
 
     if (type === "avatar") setUploadingAvatar(true);
     if (type === "ktp") setUploadingKtp(true);
@@ -101,12 +104,15 @@ export function CustomerProfileForm({
         throw new Error(data.error || "Gagal menyimpan profil");
       }
 
+      const successText = isAllFilled
+        ? "Profil Anda berhasil disimpan dan terverifikasi lengkap!"
+        : "Profil berhasil disimpan. Harap lengkapi semua data wajib agar dapat menyewa gadget.";
+
       setMessage({
         type: "success",
-        text: isAllFilled
-          ? "Profil Anda berhasil disimpan dan terverifikasi lengkap!"
-          : "Profil berhasil disimpan. Harap lengkapi semua data wajib agar dapat menyewa gadget.",
+        text: successText,
       });
+      showToast(successText, "success");
 
       router.refresh();
 
@@ -455,7 +461,7 @@ export function CustomerProfileForm({
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full rounded-xl bg-[var(--ink)] py-3 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] shadow-md transition disabled:opacity-50 cursor-pointer"
+                className="w-full rounded-xl bg-[var(--cta)] py-3 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] shadow-md transition disabled:opacity-50 cursor-pointer"
               >
                 {saving ? "Menyimpan Data..." : "Simpan Profil Saya"}
               </button>

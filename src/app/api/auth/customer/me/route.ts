@@ -20,11 +20,15 @@ export async function GET() {
           status: { in: ["PENDING", "APPROVED", "ACTIVE"] },
         },
         orderBy: { createdAt: "desc" },
-        include: { phone: true },
+        include: { gadget: true },
       }),
     ]);
 
-    return NextResponse.json({ customer, profile, activeRental });
+    const mappedRental = activeRental
+      ? { ...activeRental, phone: activeRental.gadget }
+      : null;
+
+    return NextResponse.json({ customer, profile, activeRental: mappedRental });
   } catch {
     return NextResponse.json({ customer: null, profile: null, activeRental: null }, { status: 500 });
   }

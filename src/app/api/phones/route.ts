@@ -4,12 +4,12 @@ import { requireAdminApi } from "@/lib/auth";
 import { saveUploadedImage } from "@/lib/upload";
 
 export async function GET() {
-  const phones = await prisma.phone.findMany({
+  const gadgets = await prisma.gadget.findMany({
     where: { isActive: true },
     orderBy: { dailyPrice: "desc" },
   });
 
-  return NextResponse.json(phones);
+  return NextResponse.json(gadgets);
 }
 
 export async function POST(request: Request) {
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const phone = await prisma.phone.create({
+    const gadget = await prisma.gadget.create({
       data: {
         model,
         category,
@@ -85,9 +85,9 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json(phone, { status: 201 });
+    return NextResponse.json(gadget, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Gagal menambah iPhone";
+    const message = error instanceof Error ? error.message : "Gagal menambah gadget";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

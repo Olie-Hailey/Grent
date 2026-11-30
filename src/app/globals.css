@@ -1,14 +1,31 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #eef2f5;
-  --foreground: #12171c;
+  --background: #f4f7f9;
+  --foreground: #0f172a;
   --surface: #ffffff;
-  --ink: #12171c;
-  --muted: #5b6773;
-  --line: #d5dee6;
-  --accent: #0f9f8a;
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --surface-soft: #f8fafc;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --accent: #0d9488;
+  --cta: #0f172a;
+  --font-body: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #090d16;
+  --foreground: #f1f5f9;
+  --surface: #111827;
+  --surface-soft: #1a2335;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #233146;
+  --accent: #14b8a6;
+  --cta: #0d9488;
 }
 
 @theme inline {
@@ -18,13 +35,344 @@
   --font-display: var(--font-body);
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
   background:
-    radial-gradient(circle at top left, rgba(15, 159, 138, 0.12), transparent 32%),
-    linear-gradient(180deg, #f5f8fa 0%, #e8eef3 100%);
+    radial-gradient(circle at 15% 0%, rgba(13, 148, 136, 0.08), transparent 38%),
+    radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.05), transparent 35%),
+    linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
   color: var(--foreground);
   font-family: var(--font-body), sans-serif;
   min-height: 100vh;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+html.dark body {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(20, 184, 166, 0.12), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.09), transparent 38%),
+    linear-gradient(180deg, #090d16 0%, #0d1322 100%);
+}
+
+::selection {
+  background-color: rgba(13, 148, 136, 0.15);
+  color: #0f172a;
+}
+
+html.dark ::selection {
+  background-color: rgba(20, 184, 166, 0.3);
+  color: #f1f5f9;
+}
+
+/* Transisi halus default untuk elemen interaktif */
+a,
+button,
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. Button Animations (Sheen & Tactile Press) */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(13, 148, 136, 0.45);
+}
+
+.btn-sheen:hover:not(:disabled)::after {
+  transform: translateX(300%) skewX(-18deg);
+}
+
+.btn-sheen:active:not(:disabled),
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn-tactile {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 18px -12px rgba(15, 23, 42, 0.2);
+}
+
+/* 2. Card Hover Premium */
+.card-hover {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms ease, box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px);
+  border-color: rgba(13, 148, 136, 0.55);
+  box-shadow: 0 22px 40px -20px rgba(13, 148, 136, 0.22), 0 10px 20px -15px rgba(15, 23, 42, 0.12);
+}
+
+html.dark .card-hover:hover {
+  border-color: rgba(20, 184, 166, 0.65);
+  box-shadow: 0 22px 40px -20px rgba(20, 184, 166, 0.35), 0 10px 20px -15px rgba(0, 0, 0, 0.5);
+}
+
+/* 3. Skeleton Shimmer */
+@keyframes shimmerSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 40%, #f8fafc 50%, #f1f5f9 60%, #e2e8f0 100%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.5s infinite linear;
+}
+
+html.dark .skeleton-shimmer {
+  background: linear-gradient(90deg, #1e293b 0%, #293548 40%, #334155 50%, #293548 60%, #1e293b 100%);
+  background-size: 200% 100%;
+}
+
+/* 4. Modal Pop-In & Card Stagger & Toast Animations */
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal {
+  animation: modalPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-card-stagger {
+  animation: cardStaggerIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-toast {
+  animation: toastSlideIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 4b. Price Morph, Scroll Reveal & Checkmark SVG Animations */
+@keyframes pricePop {
+  0% {
+    opacity: 0.55;
+    transform: translateY(5px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-price-pop {
+  animation: pricePop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes checkDraw {
+  0% {
+    stroke-dasharray: 44;
+    stroke-dashoffset: 44;
+  }
+  100% {
+    stroke-dasharray: 44;
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-check-draw {
+  stroke-dasharray: 44;
+  stroke-dashoffset: 44;
+  animation: checkDraw 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-sheen::after,
+  .skeleton-shimmer,
+  .animate-fade-up,
+  .animate-modal,
+  .animate-card-stagger,
+  .animate-toast,
+  .animate-price-pop,
+  .animate-check-draw {
+    animation: none !important;
+    transition: none !important;
+  }
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .card-hover:hover,
+  .btn-sheen:hover,
+  .btn-tactile:hover {
+    transform: none !important;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 5. Fallback Dark Mode Surfaces untuk Komponen Legacy */
+@media not print {
+  html.dark :where(.bg-white):not([data-light-surface], [data-light-surface] *, [data-invoice-paper], [data-invoice-paper] *) {
+    background-color: var(--surface);
+  }
+
+  html.dark :where(.bg-white\/85, .bg-white\/80, .bg-white\/70, .bg-white\/60):not([data-light-surface], [data-light-surface] *) {
+    background-color: rgba(17, 24, 39, 0.88);
+  }
+
+  html.dark :where(.bg-slate-50, .bg-slate-50\/70, .bg-slate-50\/80, .bg-slate-50\/90, .bg-slate-50\/60, .bg-\[\#f8fafc\], .bg-\[\#f3f6f8\]):not([data-light-surface], [data-light-surface] *) {
+    background-color: var(--surface-soft);
+  }
+
+  html.dark :where(.bg-slate-100, .bg-slate-100\/80, .bg-gray-100, .bg-slate-100\/70):not([data-light-surface], [data-light-surface] *) {
+    background-color: #1f293d;
+  }
+
+  html.dark :where(.border-slate-200, .border-slate-200\/70, .border-slate-200\/80, .border-gray-200, .border-gray-200\/80, .border-gray-100):not([data-light-surface], [data-light-surface] *) {
+    border-color: var(--line);
+  }
+
+  html.dark :where(.border-slate-300):not([data-light-surface], [data-light-surface] *) {
+    border-color: #334155;
+  }
+
+  html.dark :where(.text-slate-900, .text-gray-900):not([data-light-surface], [data-light-surface] *) {
+    color: var(--ink);
+  }
+
+  html.dark :where(.text-slate-700, .text-slate-600, .text-gray-700, .text-gray-600):not([data-light-surface], [data-light-surface] *) {
+    color: #cbd5e1;
+  }
+
+  html.dark :where(.text-slate-500, .text-gray-500):not([data-light-surface], [data-light-surface] *) {
+    color: var(--muted);
+  }
+
+  html.dark :where(input, select, textarea):not([data-light-surface], [data-light-surface] *) {
+    background-color: #0f172a;
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  html.dark :where(.bg-emerald-50, .bg-emerald-50\/70, .bg-emerald-50\/80):not([data-light-surface] *) {
+    background-color: rgba(6, 78, 59, 0.35);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+
+  html.dark :where(.text-emerald-700, .text-emerald-800, .text-emerald-900):not([data-light-surface] *) {
+    color: #6ee7b7;
+  }
+
+  html.dark :where(.bg-amber-50, .bg-amber-50\/70, .bg-amber-100):not([data-light-surface] *) {
+    background-color: rgba(120, 53, 15, 0.35);
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+
+  html.dark :where(.text-amber-800, .text-amber-900):not([data-light-surface] *) {
+    color: #fcd34d;
+  }
+
+  html.dark :where(.bg-rose-50, .bg-red-50):not([data-light-surface] *) {
+    background-color: rgba(136, 19, 55, 0.35);
+    border-color: rgba(244, 63, 94, 0.3);
+  }
+
+  html.dark :where(.text-rose-600, .text-red-600, .text-red-700, .text-red-800):not([data-light-surface] *) {
+    color: #fda4af;
+  }
+
+  html.dark :where(.bg-blue-50, .bg-indigo-50, .bg-blue-100):not([data-light-surface] *) {
+    background-color: rgba(30, 58, 138, 0.35);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+
+  html.dark :where(.text-blue-700, .text-indigo-700, .text-blue-800):not([data-light-surface] *) {
+    color: #93c5fd;
+  }
+
+  html.dark [data-active-rental-banner],
+  html.dark .active-rental-banner {
+    background: linear-gradient(to right, rgba(6, 78, 59, 0.4), #111827 45%, #111827 100%) !important;
+  }
 }
 
 @page {

@@ -7,13 +7,13 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Params) {
   const { id } = await params;
-  const phone = await prisma.phone.findUnique({ where: { id } });
+  const gadget = await prisma.gadget.findUnique({ where: { id } });
 
-  if (!phone || !phone.isActive) {
-    return NextResponse.json({ error: "iPhone tidak ditemukan" }, { status: 404 });
+  if (!gadget || !gadget.isActive) {
+    return NextResponse.json({ error: "Gadget tidak ditemukan" }, { status: 404 });
   }
 
-  return NextResponse.json(phone);
+  return NextResponse.json(gadget);
 }
 
 export async function PUT(request: Request, { params }: Params) {
@@ -45,12 +45,12 @@ export async function PUT(request: Request, { params }: Params) {
         data.imageUrl = await saveUploadedImage(file);
       }
 
-      const phone = await prisma.phone.update({ where: { id }, data });
-      return NextResponse.json(phone);
+      const gadget = await prisma.gadget.update({ where: { id }, data });
+      return NextResponse.json(gadget);
     }
 
     const body = await request.json();
-    const phone = await prisma.phone.update({
+    const gadget = await prisma.gadget.update({
       where: { id },
       data: {
         model: body.model !== undefined ? String(body.model) : undefined,
@@ -73,7 +73,7 @@ export async function PUT(request: Request, { params }: Params) {
       },
     });
 
-    return NextResponse.json(phone);
+    return NextResponse.json(gadget);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Gagal memperbarui gadget";
     return NextResponse.json({ error: message }, { status: 500 });
@@ -86,12 +86,12 @@ export async function DELETE(_request: Request, { params }: Params) {
 
   try {
     const { id } = await params;
-    const phone = await prisma.phone.update({
+    const gadget = await prisma.gadget.update({
       where: { id },
       data: { isActive: false },
     });
-    return NextResponse.json(phone);
+    return NextResponse.json(gadget);
   } catch {
-    return NextResponse.json({ error: "Gagal menghapus iPhone" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal menghapus gadget" }, { status: 500 });
   }
 }

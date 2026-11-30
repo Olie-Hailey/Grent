@@ -282,7 +282,7 @@ export function LoginForm() {
               <button
                 type="submit"
                 disabled={adminLoading}
-                className="w-full rounded-xl bg-[var(--ink)] py-2.5 text-xs font-bold text-white transition hover:bg-[var(--accent)] shadow-sm disabled:opacity-50"
+                className="w-full rounded-xl bg-[var(--cta)] py-2.5 text-xs font-bold text-white transition hover:bg-[var(--accent)] shadow-sm disabled:opacity-50"
               >
                 {adminLoading ? "Memverifikasi..." : "Masuk Staff"}
               </button>

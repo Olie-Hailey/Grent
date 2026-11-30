@@ -2,20 +2,48 @@ import { NextResponse } from "next/server";
 import {
   CUSTOMER_COOKIE,
   createCustomerSessionToken,
+  getAdminCredentials,
 } from "@/lib/auth";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   try {
+    // Blokir login demo tanpa OAuth di mode produksi kecuali diizinkan eksplisit
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.ALLOW_DEMO_LOGIN !== "true"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Login simulasi dinonaktifkan di mode produksi. Gunakan tombol Login dengan Google.",
+        },
+        { status: 403 },
+      );
+    }
+
     const body = await request.json();
     const email = String(body.email || "").trim().toLowerCase();
-    const name = String(body.name || "Customer Grent").trim();
-    const image = body.image ? String(body.image) : undefined;
-    const sub = body.sub ? String(body.sub) : `cust_${Date.now()}`;
+    const name = String(body.name || "Customer Grent").trim().slice(0, 80);
+    const rawImage = typeof body.image === "string" ? body.image.trim() : "";
+    const image =
+      rawImage.startsWith("https://") || rawImage.startsWith("/")
+        ? rawImage
+        : undefined;
+    const sub = body.sub ? String(body.sub).slice(0, 64) : `cust_${Date.now()}`;
 
-    if (!email || !email.includes("@")) {
+    if (!email || email.length > 120 || !EMAIL_PATTERN.test(email)) {
       return NextResponse.json(
-        { error: "Email Google tidak valid" },
+        { error: "Format email tidak valid" },
         { status: 400 },
+      );
+    }
+
+    if (email === getAdminCredentials().email.toLowerCase()) {
+      return NextResponse.json(
+        { error: "Email staff admin tidak dapat masuk lewat jalur pelanggan" },
+        { status: 403 },
       );
     }
 

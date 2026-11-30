@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import {
   CUSTOMER_COOKIE,
+  OAUTH_STATE_COOKIE,
   createCustomerSessionToken,
 } from "@/lib/auth";
 
@@ -10,15 +12,27 @@ export async function GET(request: Request) {
   const state = searchParams.get("state");
 
   let nextUrl = "/";
+  let stateNonce = "";
   if (state) {
     try {
       const decoded = JSON.parse(Buffer.from(state, "base64url").toString("utf-8"));
-      if (decoded.next && typeof decoded.next === "string" && decoded.next.startsWith("/")) {
+      if (decoded.next && typeof decoded.next === "string" && decoded.next.startsWith("/") && !decoded.next.startsWith("//")) {
         nextUrl = decoded.next;
+      }
+      if (typeof decoded.nonce === "string") {
+        stateNonce = decoded.nonce;
       }
     } catch {
       // ignore state parse error
     }
+  }
+
+  const cookieStore = await cookies();
+  const expectedNonce = cookieStore.get(OAUTH_STATE_COOKIE)?.value;
+  if (!expectedNonce || !stateNonce || expectedNonce !== stateNonce) {
+    const errRes = NextResponse.redirect(new URL("/login?error=InvalidOAuthState", request.url));
+    errRes.cookies.delete(OAUTH_STATE_COOKIE);
+    return errRes;
   }
 
   if (!code) {
@@ -77,6 +91,7 @@ export async function GET(request: Request) {
     });
 
     const response = NextResponse.redirect(new URL(nextUrl, request.url));
+    response.cookies.delete(OAUTH_STATE_COOKIE);
     response.cookies.set(CUSTOMER_COOKIE, sessionToken, {
       httpOnly: true,
       sameSite: "lax",

@@ -15,6 +15,7 @@ export function CatalogFilters({ resultCount }: Props) {
   const category = searchParams.get("category") || "";
   const q = searchParams.get("q") || "";
   const available = searchParams.get("available") === "1";
+  const sort = searchParams.get("sort") || "price_desc";
 
   const categories = [
     { value: "", label: "Semua Gadget (All)" },
@@ -32,10 +33,12 @@ export function CatalogFilters({ resultCount }: Props) {
     const nextCategory = String(formData.get("category") || "").trim();
     const nextQ = String(formData.get("q") || "").trim();
     const nextAvailable = formData.get("available") === "on";
+    const nextSort = String(formData.get("sort") || sort).trim();
 
     if (nextCategory) params.set("category", nextCategory);
     if (nextQ) params.set("q", nextQ);
     if (nextAvailable) params.set("available", "1");
+    if (nextSort && nextSort !== "price_desc") params.set("sort", nextSort);
 
     const query = params.toString();
     startTransition(() => {
@@ -63,7 +66,38 @@ export function CatalogFilters({ resultCount }: Props) {
   }
 
   return (
-    <div className="mb-8">
+    <div className="mb-6">
+      {/* 1-Click Quick Category Pills */}
+      <div className="mb-3.5 flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mr-1">
+          Kategori:
+        </span>
+        {categories.map((cat) => {
+          const isSelected = category === cat.value;
+          return (
+            <button
+              key={cat.value}
+              type="button"
+              disabled={pending}
+              onClick={() => handleCategoryChange(cat.value)}
+              className={`btn-tactile px-3.5 py-1.5 text-xs rounded-xl font-bold transition-all cursor-pointer ${
+                isSelected
+                  ? "bg-[var(--cta)] text-white shadow-xs"
+                  : "bg-slate-100 dark:bg-slate-800/90 text-[var(--muted)] hover:text-[var(--ink)] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-800"
+              }`}
+            >
+              {cat.label.split(" (")[0]}
+            </button>
+          );
+        })}
+        {pending && (
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--accent)] animate-pulse ml-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
+            Menyaring unit...
+          </span>
+        )}
+      </div>
+
       <form
         onSubmit={applyFilters}
         className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]"
@@ -79,7 +113,7 @@ export function CatalogFilters({ resultCount }: Props) {
                 name="category"
                 value={category}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm font-semibold text-[var(--ink)] outline-none focus:border-[var(--accent)] transition cursor-pointer pr-10 shadow-sm"
+                className="w-full appearance-none rounded-xl border border-[var(--line)] bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-semibold text-[var(--ink)] outline-none focus:border-[var(--accent)] transition cursor-pointer pr-10 shadow-sm"
               >
                 {categories.map((cat) => (
                   <option key={cat.value} value={cat.value}>
@@ -105,7 +139,7 @@ export function CatalogFilters({ resultCount }: Props) {
                 name="q"
                 defaultValue={q}
                 placeholder="Contoh: MacBook M3, iPad Pro, iPhone 16..."
-                className="w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)] transition shadow-sm placeholder:text-gray-400"
+                className="w-full rounded-xl border border-[var(--line)] bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)] transition shadow-sm placeholder:text-gray-400 text-[var(--ink)]"
               />
               {q && (
                 <button
@@ -128,14 +162,14 @@ export function CatalogFilters({ resultCount }: Props) {
             <button
               type="submit"
               disabled={pending}
-              className="flex-1 rounded-xl bg-[var(--ink)] py-2.5 px-4 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] shadow-sm transition disabled:opacity-50"
+              className="btn-sheen flex-1 rounded-xl bg-[var(--cta)] py-2.5 px-4 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] shadow-sm transition disabled:opacity-50 cursor-pointer"
             >
               {pending ? "Memuat..." : "Cari Unit"}
             </button>
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-xl border border-[var(--line)] bg-white py-2.5 px-3.5 text-xs sm:text-sm font-semibold text-[var(--muted)] hover:text-[var(--ink)] hover:border-gray-400 transition shadow-sm"
+              className="btn-tactile rounded-xl border border-[var(--line)] bg-white dark:bg-slate-900 py-2.5 px-3.5 text-xs sm:text-sm font-semibold text-[var(--muted)] hover:text-[var(--ink)] hover:border-gray-400 transition shadow-sm cursor-pointer"
             >
               Reset
             </button>
@@ -166,6 +200,36 @@ export function CatalogFilters({ resultCount }: Props) {
           <p className="font-medium">
             Menampilkan <strong className="text-[var(--ink)] font-bold">{resultCount}</strong> unit gadget
           </p>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="catalog-sort" className="font-semibold text-[var(--muted)]">
+              Urutkan:
+            </label>
+            <select
+              id="catalog-sort"
+              name="sort"
+              value={sort}
+              disabled={pending}
+              onChange={(e) => {
+                const params = new URLSearchParams(searchParams.toString());
+                const val = e.target.value;
+                if (val && val !== "price_desc") {
+                  params.set("sort", val);
+                } else {
+                  params.delete("sort");
+                }
+                startTransition(() => {
+                  router.push(params.toString() ? `/katalog?${params.toString()}` : "/katalog");
+                });
+              }}
+              className="rounded-lg border border-[var(--line)] bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] outline-none focus:border-[var(--accent)] cursor-pointer"
+            >
+              <option value="price_desc">Harga Tertinggi</option>
+              <option value="price_asc">Harga Termurah</option>
+              <option value="stock_desc">Stok Terbanyak</option>
+              <option value="name_asc">Nama A–Z</option>
+            </select>
+          </div>
         </div>
       </form>
     </div>

@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Phone {
+model Gadget {
   id          String   @id @default(cuid())
   model       String
   category    String   @default("Smartphone") // Laptop | Smartphone | Tablet | Aksesoris
@@ -28,8 +28,8 @@ model Phone {
 
 model Rental {
   id              String       @id @default(cuid())
-  phoneId         String
-  phone           Phone        @relation(fields: [phoneId], references: [id])
+  gadgetId        String
+  gadget          Gadget       @relation(fields: [gadgetId], references: [id])
   customerName    String
   customerPhone   String
   customerEmail   String
@@ -54,4 +54,31 @@ enum RentalStatus {
   ACTIVE
   COMPLETED
   CANCELLED
+}
+
+model AdminProfile {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String
+  name      String
+  phone     String?
+  role      String?  @default("Staff Admin Operasional")
+  branch    String?  @default("Grent Margonda Depok")
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model CustomerProfile {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String
+  phone       String
+  address     String
+  birthInfo   String
+  idCardUrl   String
+  avatarUrl   String?
+  isCompleted Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
 }

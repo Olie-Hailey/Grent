@@ -2,14 +2,14 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useToast } from "@/components/ToastProvider";
+import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import {
   RentalPackage,
-  buildWhatsAppBookingMessage,
   calculateRentalPrice,
   daysBetween,
   formatIDR,
   toDateInputValue,
-  WHATSAPP_NUMBER,
 } from "@/lib/utils";
 import type { CustomerProfileData } from "@/lib/customer-profile";
 
@@ -41,6 +41,7 @@ export function BookingForm({
   isAdmin,
   bookedRanges = [],
 }: Props) {
+  const { showToast } = useToast();
   const today = toDateInputValue(new Date());
   const tomorrowDate = new Date();
   tomorrowDate.setDate(tomorrowDate.getDate() + 1);
@@ -70,9 +71,10 @@ export function BookingForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // State untuk Pop-up Ketentuan, Syarat & Denda
+  // State untuk Pop-up Ketentuan, Syarat & Denda serta Kalender Ketersediaan
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(false);
 
   // Result state
   const [bookingResult, setBookingResult] = useState<{
@@ -228,6 +230,7 @@ export function BookingForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          gadgetId: phone.id,
           phoneId: phone.id,
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
@@ -255,6 +258,7 @@ export function BookingForm({
       });
 
       setShowTermsModal(false);
+      showToast(`Booking ${phone.model} berhasil dicatat!`, "success");
 
       // Simpan catatan sewa aktif di localStorage
       try {
@@ -297,8 +301,9 @@ export function BookingForm({
         throw new Error(data.error || "Gagal memverifikasi pembayaran QRIS");
       }
       setQrisPaid(true);
+      showToast("Pembayaran QRIS berhasil diverifikasi! Status: Lunas", "success");
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Gagal konfirmasi");
+      showToast(err instanceof Error ? err.message : "Gagal konfirmasi pembayaran", "error");
     } finally {
       setVerifyingQris(false);
     }
@@ -306,70 +311,66 @@ export function BookingForm({
 
   // ================= TAMPILAN SETELAH BOOKING BERHASIL =================
   if (bookingResult) {
-    const waText = buildWhatsAppBookingMessage({
-      bookingId: bookingResult.id,
-      customerName,
-      gadgetModel: `${phone.model} (${phone.storage} · ${phone.color})`,
-      startDate,
-      endDate,
-      days: bookingResult.days,
-      rentalPackage: estimate?.package || rentalPackage,
-      deliveryMethod,
-      deliveryAddress,
-      totalPrice: bookingResult.totalPrice,
-    });
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
-
     return (
-      <div className="border border-emerald-500/40 bg-white p-6 sm:p-8 shadow-lg rounded-2xl space-y-6 animate-in fade-in">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 font-bold text-lg">
-            ✓
-          </div>
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-              Pesanan Berhasil Dicatat
-            </span>
-            <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)] mt-1">
-              Booking {phone.model} Sukses!
-            </h3>
-            <p className="text-xs text-[var(--muted)] mt-0.5">
-              ID Booking: <strong className="font-mono text-[var(--ink)]">{bookingResult.id}</strong> · Batas Pengambilan: 24 Jam
-            </p>
+      <div className="border border-emerald-500/40 bg-white p-4 sm:p-5 shadow-lg rounded-2xl space-y-4 animate-fade-up">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  className="animate-check-draw"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                Pesanan Berhasil Dicatat
+              </span>
+              <h3 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)] mt-0.5 leading-tight">
+                Booking {phone.model} Sukses!
+              </h3>
+              <p className="text-[11px] text-[var(--muted)]">
+                ID: <strong className="font-mono text-[var(--ink)]">{bookingResult.id}</strong> · Batas Ambil: 24 Jam
+              </p>
+            </div>
           </div>
         </div>
 
         {/* ALUR 1: Jika Pelanggan Memilih QRIS */}
         {bookingResult.paymentMethod === "QRIS" && (
-          <div className="rounded-2xl border border-[var(--line)] bg-[#f8fafc] p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+          <div className="rounded-2xl border border-[var(--line)] bg-[#f8fafc] dark:bg-slate-900 p-4 space-y-3.5">
+            <div className="flex items-center justify-between border-b border-gray-200/80 dark:border-slate-800 pb-2.5">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted)]">Metode Pembayaran</span>
-                <p className="font-bold text-sm text-[var(--ink)]">QRIS Instan Resmi Grent</p>
+                <p className="font-bold text-xs sm:text-sm text-[var(--ink)]">QRIS Instan Resmi Grent</p>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 bg-blue-100 text-blue-800 rounded-md">
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 rounded-md">
                 Kadaluarsa: 24 Jam
               </span>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-5 justify-center py-2">
-              <div className="flex flex-col items-center bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
-                <div className="h-44 w-44 bg-white flex items-center justify-center border-2 border-gray-800 rounded-lg p-2">
-                  <svg className="w-full h-full text-[var(--ink)]" viewBox="0 0 100 100" fill="currentColor">
+            <div className="flex flex-col sm:flex-row items-center gap-4 justify-center py-1">
+              <div data-light-surface="true" className="flex flex-col items-center bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs shrink-0">
+                <div className="h-32 w-32 bg-white flex items-center justify-center border-2 border-gray-800 rounded-lg p-1.5">
+                  <svg className="w-full h-full text-slate-900" viewBox="0 0 100 100" fill="currentColor">
                     <path d="M0,0 h30 v30 h-30 z M10,10 h10 v10 h-10 z M70,0 h30 v30 h-30 z M80,10 h10 v10 h-10 z M0,70 h30 v30 h-30 z M10,80 h10 v10 h-10 z M40,10 h10 v10 h-10 z M50,20 h10 v10 h-10 z M10,40 h10 v10 h-10 z M30,40 h20 v20 h-20 z M70,40 h10 v10 h-10 z M80,50 h20 v10 h-20 z M40,70 h10 v20 h-10 z M60,70 h20 v10 h-20 z M80,80 h20 v20 h-20 z M60,90 h10 v10 h-10 z" />
                   </svg>
                 </div>
-                <span className="text-[10px] font-bold text-gray-500 mt-1.5 uppercase tracking-widest">QRIS GRENT GADGET</span>
+                <span className="text-[9px] font-bold text-gray-500 mt-1 uppercase tracking-widest">QRIS GRENT GADGET</span>
               </div>
 
-              <div className="text-center sm:text-left space-y-1.5">
+              <div className="text-center sm:text-left space-y-1">
                 <p className="text-xs text-[var(--muted)]">Total yang harus dibayar:</p>
-                <p className="text-2xl font-black text-emerald-700">{formatIDR(bookingResult.totalPrice)}</p>
+                <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400">{formatIDR(bookingResult.totalPrice)}</p>
                 <p className="text-[11px] text-[var(--muted)] max-w-xs leading-relaxed">
                   Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (GoPay, OVO, ShopeePay, Dana) lalu scan kode QR di samping.
                 </p>
-                <p className="text-[11px] text-amber-800 font-semibold pt-1">
-                  Masa berlaku QRIS ini aktif selama 24 jam ke depan.
+                <p className="text-[11px] text-amber-800 dark:text-amber-300 font-semibold pt-0.5">
+                  Masa berlaku QRIS aktif selama 24 jam ke depan.
                 </p>
               </div>
             </div>
@@ -379,24 +380,21 @@ export function BookingForm({
                 type="button"
                 onClick={handleConfirmQrisPayment}
                 disabled={verifyingQris}
-                className="w-full rounded-xl bg-emerald-600 py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition disabled:opacity-50 cursor-pointer"
+                className="btn-sheen w-full rounded-xl bg-emerald-600 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
               >
                 {verifyingQris ? "Memverifikasi..." : "Saya Sudah Menyelesaikan Pembayaran QRIS"}
               </button>
             ) : (
-              <div className="space-y-3 pt-2">
-                <div className="rounded-xl bg-emerald-100/90 border border-emerald-300 p-3 text-center text-xs font-bold text-emerald-800">
+              <div className="space-y-2.5 pt-1">
+                <div className="rounded-xl bg-emerald-100/90 border border-emerald-300 p-2.5 text-center text-xs font-bold text-emerald-800">
                   Pembayaran Berhasil Diverifikasi! Status: Lunas
                 </div>
                 <Link
                   href={`/invoice/${bookingResult.id}`}
-                  className="block text-center w-full rounded-xl bg-[var(--ink)] py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[var(--accent)] transition"
+                  className="btn-sheen block text-center w-full rounded-xl bg-[var(--cta)] py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[var(--accent)]"
                 >
                   Buka &amp; Cetak Lembar Invoice Resmi →
                 </Link>
-                <p className="text-center text-[11px] text-[var(--muted)]">
-                  Serahkan / tunjukkan invoice ini kepada pegawai toko saat serah terima gadget.
-                </p>
               </div>
             )}
           </div>
@@ -404,48 +402,46 @@ export function BookingForm({
 
         {/* ALUR 2: Jika Pelanggan Memilih CASH */}
         {bookingResult.paymentMethod === "CASH" && (
-          <div className="rounded-2xl border border-[var(--line)] bg-[#f8fafc] p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+          <div className="rounded-2xl border border-[var(--line)] bg-[#f8fafc] dark:bg-slate-900 p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-gray-200/80 dark:border-slate-800 pb-2.5">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted)]">Metode Pembayaran</span>
-                <p className="font-bold text-sm text-[var(--ink)]">Cash (Bayar Tunai di Tempat)</p>
+                <p className="font-bold text-xs sm:text-sm text-[var(--ink)]">Cash (Bayar Tunai di Tempat)</p>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 bg-amber-100 text-amber-800 rounded-md">
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 rounded-md">
                 Menunggu Pembayaran
               </span>
             </div>
 
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs space-y-2 text-amber-900">
-              <p className="font-bold">Langkah Selanjutnya untuk Pengambilan Unit:</p>
-              <ol className="list-decimal list-inside space-y-1 text-[11px] leading-relaxed">
-                <li>Datang ke toko rental Grent (Jl. Margonda Raya No. 525, Depok) maksimal dalam 24 jam.</li>
-                <li>Tunjukkan lembar invoice / bukti booking ini kepada petugas kasir.</li>
-                <li>Bayarkan uang tunai sejumlah <strong>{formatIDR(bookingResult.totalPrice)}</strong> kepada petugas.</li>
-                <li>Petugas akan mengonfirmasi pembayaran di sistem menjadi <strong>LUNAS</strong> dan unit diserahkan.</li>
+            <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 p-3 text-xs space-y-1 text-amber-900 dark:text-amber-300">
+              <p className="font-bold">Langkah Pengambilan Unit:</p>
+              <ol className="list-decimal list-inside space-y-0.5 text-[11px] leading-relaxed">
+                <li>Datang ke toko Grent (Jl. Margonda Raya No. 525, Depok) maksimal 24 jam.</li>
+                <li>Tunjukkan invoice kepada kasir dan bayar tunai <strong>{formatIDR(bookingResult.totalPrice)}</strong>.</li>
+                <li>Petugas konfirmasi pembayaran menjadi <strong>LUNAS</strong> dan unit diserahkan.</li>
               </ol>
             </div>
 
             <Link
               href={`/invoice/${bookingResult.id}`}
-              className="block text-center w-full rounded-xl bg-[var(--ink)] py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[var(--accent)] transition"
+              className="btn-sheen block text-center w-full rounded-xl bg-[var(--cta)] py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[var(--accent)]"
             >
               Lihat Lembar Invoice Pemesanan Cash →
             </Link>
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 rounded-xl bg-emerald-600 py-3 text-center text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition"
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <button
+            type="button"
+            onClick={() => showToast("Maaf ya lagi diperbaiki link nya", "info")}
+            className="btn-tactile flex-1 rounded-xl bg-emerald-600 py-2.5 text-center text-xs font-bold text-white shadow-sm hover:bg-emerald-700 cursor-pointer"
           >
             Hubungi WhatsApp Admin Toko
-          </a>
+          </button>
           <Link
             href="/katalog"
-            className="rounded-xl border border-[var(--line)] bg-white px-5 py-3 text-center text-xs sm:text-sm font-semibold text-[var(--ink)] hover:bg-gray-50 transition"
+            className="btn-tactile rounded-xl border border-[var(--line)] bg-white dark:bg-slate-800 px-5 py-2.5 text-center text-xs font-semibold text-[var(--ink)] hover:bg-gray-50 dark:hover:bg-slate-700"
           >
             Kembali ke Katalog
           </Link>
@@ -587,414 +583,397 @@ export function BookingForm({
   // ================= FORM BOOKING GADGET (JIKA PROFIL LENGKAP) =================
   return (
     <>
-      <form onSubmit={handleInitiateBooking} className="space-y-5 border border-[var(--line)] bg-[var(--surface)] p-6 rounded-2xl shadow-sm">
-        {/* Banner Profil Terverifikasi */}
-        <div className="flex items-center justify-between rounded-xl bg-emerald-50/80 border border-emerald-200/80 px-3.5 py-2.5 text-xs text-emerald-900">
-          <div>
-            <p className="font-bold">Penyewa: {customerName}</p>
-            <p className="text-[11px] text-emerald-700">{customerEmail} · {customerPhone || "Profil Terverifikasi"}</p>
-          </div>
-          <Link
-            href={`/profile?next=/rent/${phone.id}`}
-            className="text-[10px] bg-emerald-200/70 hover:bg-emerald-300 text-emerald-800 font-bold px-2 py-1 rounded-md transition"
-          >
-            Edit Profil
-          </Link>
-        </div>
-
-        {/* Input Tanggal Sewa */}
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <div>
-            <label className="mb-1 block font-semibold text-[var(--muted)] uppercase">
-              Mulai Sewa
-            </label>
-            <input
-              type="date"
-              required
-              min={today}
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full border border-[var(--line)] bg-white px-3 py-2 text-xs rounded-xl outline-none focus:border-[var(--accent)] font-semibold"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block font-semibold text-[var(--muted)] uppercase">
-              Selesai Sewa
-            </label>
-            <input
-              type="date"
-              required
-              min={startDate || today}
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="w-full border border-[var(--line)] bg-white px-3 py-2 text-xs rounded-xl outline-none focus:border-[var(--accent)] font-semibold"
-            />
+      <form onSubmit={handleInitiateBooking} className="space-y-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 rounded-2xl shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+        {/* Header Form + Banner Profil Terverifikasi */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--line)]/70">
+          <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-[var(--ink)]">
+            Formulir Booking Gadget
+          </h2>
+          <div className="flex items-center gap-2 rounded-lg bg-emerald-50/90 border border-emerald-200/80 px-2.5 py-1 text-[11px] text-emerald-900">
+            <span className="font-bold">{customerName}</span>
+            <Link
+              href={`/profile?next=/rent/${phone.id}`}
+              className="text-[10px] bg-emerald-200/70 hover:bg-emerald-300 text-emerald-800 font-bold px-1.5 py-0.5 rounded transition"
+            >
+              Edit Profil
+            </Link>
           </div>
         </div>
 
-        {/* Indikator Jadwal Terisi & Validasi Overlapping (Ide 4) */}
-        {bookedRanges.length > 0 && (
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <span className="font-bold text-slate-700 text-[11px] block mb-1.5">
-              Jadwal Sewa Unit Terisi Saat Ini:
+        {/* Input Tanggal Sewa + Toggle Kalender Ketersediaan */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[var(--muted)] uppercase">
+              Jadwal Sewa
             </span>
-            <div className="flex flex-wrap gap-1.5">
-              {bookedRanges.map((b, idx) => (
-                <span
-                  key={idx}
-                  className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-semibold"
+            <button
+              type="button"
+              onClick={() => setShowCalendar((prev) => !prev)}
+              className="btn-tactile text-[11px] font-bold text-[var(--accent)] hover:underline cursor-pointer"
+            >
+              {showCalendar ? "Tutup Kalender" : "Lihat Kalender Ketersediaan"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[var(--muted)] uppercase">
+                Mulai Sewa
+              </label>
+              <input
+                type="date"
+                required
+                min={today}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs rounded-xl outline-none focus:border-[var(--accent)] font-semibold"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[var(--muted)] uppercase">
+                Selesai Sewa
+              </label>
+              <input
+                type="date"
+                required
+                min={startDate || today}
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs rounded-xl outline-none focus:border-[var(--accent)] font-semibold"
+              />
+            </div>
+          </div>
+
+          {showCalendar && (
+            <AvailabilityCalendar
+              bookedRanges={bookedRanges}
+              startDate={startDate}
+              endDate={endDate}
+              onSelectDates={(nextStart, nextEnd) => {
+                setStartDate(nextStart);
+                setEndDate(nextEnd);
+              }}
+            />
+          )}
+        </div>
+
+        {/* Indikator Jadwal Terisi & Validasi Overlapping Compact */}
+        {(bookedRanges.length > 0 || overlappingBooking) && (
+          <div className="space-y-1.5">
+            {bookedRanges.length > 0 && (
+              <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs flex flex-wrap items-center gap-1.5">
+                <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">Terisi:</span>
+                {bookedRanges.map((b, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 text-[10px] font-semibold"
+                  >
+                    {new Date(b.startDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" })} –{" "}
+                    {new Date(b.endDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {overlappingBooking && (
+              <div className="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/70 text-rose-800 dark:text-rose-300 text-[11px] leading-snug">
+                <strong>Jadwal Bertabrakan:</strong> Sudah terisi{" "}
+                {new Date(overlappingBooking.startDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" })} s.d.{" "}
+                {new Date(overlappingBooking.endDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}. Silakan pilih tanggal setelah unit kembali.
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Pilihan Paket Sewa & Metode Pengambilan */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-[11px] font-bold text-[var(--muted)] uppercase">
+              Paket Sewa
+            </label>
+            <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+              {(["HARIAN", "MINGGUAN", "BULANAN"] as const).map((pkg) => (
+                <button
+                  type="button"
+                  key={pkg}
+                  onClick={() => setRentalPackage(pkg)}
+                  className={`py-2 px-1 text-center rounded-xl border transition ${
+                    rentalPackage === pkg
+                      ? "border-[var(--cta)] bg-[var(--cta)] text-white font-bold shadow-xs"
+                      : "border-[var(--line)] bg-white dark:bg-slate-900 text-[var(--muted)] hover:border-gray-400"
+                  }`}
                 >
-                  {new Date(b.startDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" })} –{" "}
-                  {new Date(b.endDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" })} (Terisi)
-                </span>
+                  {pkg === "HARIAN" && "Harian"}
+                  {pkg === "MINGGUAN" && "7+ Hari"}
+                  {pkg === "BULANAN" && "30+ Hari"}
+                </button>
               ))}
             </div>
           </div>
-        )}
 
-        {overlappingBooking && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
-            <p className="font-bold">Perhatian: Tanggal Sewa Bertabrakan</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed">
-              Unit gadget ini sudah dipesan pada periode{" "}
-              <strong>
-                {new Date(overlappingBooking.startDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" })} s.d.{" "}
-                {new Date(overlappingBooking.endDate).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
-              </strong>
-              . Silakan pilih rentang tanggal setelah unit tersebut kembali.
-            </p>
-          </div>
-        )}
-
-        {/* Pilihan Paket Sewa */}
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-[var(--muted)] uppercase">
-            Pilihan Paket Sewa
-          </label>
-          <div className="grid grid-cols-3 gap-2 text-xs">
-            {(["HARIAN", "MINGGUAN", "BULANAN"] as const).map((pkg) => (
+          <div>
+            <label className="mb-1 block text-[11px] font-bold text-[var(--muted)] uppercase">
+              Pengambilan Unit
+            </label>
+            <div className="grid grid-cols-2 gap-1.5 text-[11px]">
               <button
                 type="button"
-                key={pkg}
-                onClick={() => setRentalPackage(pkg)}
+                onClick={() => setDeliveryMethod("PICKUP")}
                 className={`py-2 px-2 text-center rounded-xl border transition ${
-                  rentalPackage === pkg
-                    ? "border-[var(--ink)] bg-[var(--ink)] text-white font-bold shadow-xs"
-                    : "border-[var(--line)] bg-white text-[var(--muted)] hover:border-gray-400"
+                  deliveryMethod === "PICKUP"
+                    ? "border-[var(--cta)] bg-[var(--cta)] text-white font-bold"
+                    : "border-[var(--line)] bg-white dark:bg-slate-900 text-[var(--muted)] hover:border-gray-400"
                 }`}
               >
-                {pkg === "HARIAN" && "Harian"}
-                {pkg === "MINGGUAN" && "Mingguan (-15%)"}
-                {pkg === "BULANAN" && "Bulanan (-35%)"}
+                Ambil di Toko
               </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Metode Pengambilan */}
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-[var(--muted)] uppercase">
-            Metode Pengambilan Unit
-          </label>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => setDeliveryMethod("PICKUP")}
-              className={`py-2 px-3 text-center rounded-xl border transition ${
-                deliveryMethod === "PICKUP"
-                  ? "border-[var(--ink)] bg-[var(--ink)] text-white font-bold"
-                  : "border-[var(--line)] bg-white text-[var(--muted)] hover:border-gray-400"
-              }`}
-            >
-              Ambil di Toko Grent
-            </button>
-            <button
-              type="button"
-              onClick={() => setDeliveryMethod("DELIVERY")}
-              className={`py-2 px-3 text-center rounded-xl border transition ${
-                deliveryMethod === "DELIVERY"
-                  ? "border-[var(--ink)] bg-[var(--ink)] text-white font-bold"
-                  : "border-[var(--line)] bg-white text-[var(--muted)] hover:border-gray-400"
-              }`}
-            >
-              Antar ke Alamat Domisili
-            </button>
+              <button
+                type="button"
+                onClick={() => setDeliveryMethod("DELIVERY")}
+                className={`py-2 px-2 text-center rounded-xl border transition ${
+                  deliveryMethod === "DELIVERY"
+                    ? "border-[var(--cta)] bg-[var(--cta)] text-white font-bold"
+                    : "border-[var(--line)] bg-white dark:bg-slate-900 text-[var(--muted)] hover:border-gray-400"
+                }`}
+              >
+                Antar Kurir
+              </button>
+            </div>
           </div>
         </div>
 
         {deliveryMethod === "DELIVERY" && (
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[var(--muted)] uppercase">
-              Alamat Lengkap Pengantaran
-            </label>
-            <textarea
+            <input
+              type="text"
               required
-              rows={2}
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
               className="w-full border border-[var(--line)] bg-white px-3 py-2 text-xs rounded-xl outline-none focus:border-[var(--accent)]"
-              placeholder="Tuliskan alamat lengkap beserta nomor rumah dan patokan..."
+              placeholder="Alamat lengkap pengantaran beserta nomor rumah & patokan..."
             />
           </div>
         )}
 
         {/* Pilihan Metode Pembayaran (QRIS / CASH) */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-[var(--muted)] uppercase">
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-[11px] font-bold text-[var(--muted)] uppercase">
               Metode Pembayaran
             </label>
             <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-              Masa Berlaku 24 Jam
+              Berlaku 24 Jam
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
             <button
               type="button"
               onClick={() => setPaymentMethod("QRIS")}
-              className={`p-3 text-left border rounded-xl transition cursor-pointer ${
+              className={`px-3 py-2 text-left border rounded-xl transition cursor-pointer ${
                 paymentMethod === "QRIS"
-                  ? "border-[var(--ink)] bg-[var(--ink)] text-white font-semibold shadow-sm"
-                  : "border-[var(--line)] bg-white text-[var(--ink)] hover:border-gray-400"
+                  ? "border-[var(--cta)] bg-[var(--cta)] text-white font-semibold shadow-sm"
+                  : "border-[var(--line)] bg-white dark:bg-slate-900 text-[var(--ink)] hover:border-gray-400"
               }`}
             >
               <p className="font-bold">QRIS Instan</p>
-              <p className={`text-[10px] mt-0.5 ${paymentMethod === "QRIS" ? "text-gray-300" : "text-emerald-700 font-medium"}`}>
-                Langsung dapat invoice resmi
+              <p className={`text-[10px] ${paymentMethod === "QRIS" ? "text-gray-300" : "text-emerald-700 dark:text-emerald-400 font-medium"}`}>
+                Invoice langsung terbit
               </p>
             </button>
 
             <button
               type="button"
               onClick={() => setPaymentMethod("CASH")}
-              className={`p-3 text-left border rounded-xl transition cursor-pointer ${
+              className={`px-3 py-2 text-left border rounded-xl transition cursor-pointer ${
                 paymentMethod === "CASH"
-                  ? "border-[var(--ink)] bg-[var(--ink)] text-white font-semibold shadow-sm"
-                  : "border-[var(--line)] bg-white text-[var(--ink)] hover:border-gray-400"
+                  ? "border-[var(--cta)] bg-[var(--cta)] text-white font-semibold shadow-sm"
+                  : "border-[var(--line)] bg-white dark:bg-slate-900 text-[var(--ink)] hover:border-gray-400"
               }`}
             >
               <p className="font-bold">Cash (Tunai)</p>
-              <p className={`text-[10px] mt-0.5 ${paymentMethod === "CASH" ? "text-gray-300" : "text-[var(--muted)]"}`}>
+              <p className={`text-[10px] ${paymentMethod === "CASH" ? "text-gray-300" : "text-[var(--muted)]"}`}>
                 Bayar saat ambil di toko
               </p>
             </button>
           </div>
 
           {paymentMethod === "CASH" && (
-            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs space-y-1.5 animate-in fade-in">
-              <div className="flex items-center gap-2 text-amber-900 font-bold">
-                <span className="h-2 w-2 rounded-full bg-amber-500"></span>
-                <span>Panduan Pembayaran Cash:</span>
-              </div>
-              <p className="text-[11px] text-amber-900/90 leading-relaxed">
-                Pemesanan dicatat dalam status <strong>Menunggu Pembayaran Cash</strong>. Anda dapat membayar tunai kepada petugas saat serah terima unit di toko (Jl. Margonda Raya No. 525, Depok).
-              </p>
+            <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-900">
+              <strong>Info Cash:</strong> Pembayaran dilakukan tunai kepada petugas kasir saat pengambilan unit di toko Margonda.
             </div>
           )}
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-[var(--muted)] uppercase">
-            Catatan Tambahan (Opsional)
-          </label>
-          <textarea
-            rows={2}
+          <input
+            type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="w-full border border-[var(--line)] bg-white px-3 py-2 text-xs rounded-xl outline-none focus:border-[var(--accent)]"
-            placeholder="Misal: install software khusus, jam serah terima..."
+            placeholder="Catatan tambahan (opsional): misal request aplikasi atau jam ambil..."
           />
         </div>
 
+        {/* Ringkasan & Tombol Lanjut Jadi 1 Bar Padat dengan Animasi Harga */}
         {estimate && (
-          <div className="rounded-xl border border-[var(--line)] bg-[#f8fafc] p-4 text-xs space-y-1.5">
-            <div className="flex justify-between">
-              <span className="text-[var(--muted)]">Durasi Sewa:</span>
-              <span className="font-semibold text-[var(--ink)]">{estimate.days} hari</span>
+          <div className="rounded-xl border border-slate-800 dark:border-slate-700 bg-[var(--cta)] p-3.5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div key={`${estimate.total}-${estimate.package}-${estimate.days}`} className="text-xs animate-price-pop">
+              <p className="text-slate-300 text-[11px]">
+                {estimate.days} Hari · Paket <strong className="text-emerald-400">{estimate.package}</strong>
+                {estimate.discountPercent > 0 && ` (-${estimate.discountPercent}%)`}
+              </p>
+              <p className="text-lg sm:text-xl font-black text-white">
+                {formatIDR(estimate.total)}{" "}
+                <span className="text-[11px] font-normal text-slate-400">({paymentMethod})</span>
+              </p>
             </div>
-            <div className="flex justify-between">
-              <span className="text-[var(--muted)]">Paket:</span>
-              <span className="font-semibold text-emerald-700">
-                {estimate.package} {estimate.discountPercent > 0 && `(Hemat ${estimate.discountPercent}%)`}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[var(--muted)]">Metode Pembayaran:</span>
-              <span className="font-semibold text-[var(--ink)]">
-                {paymentMethod === "QRIS" ? "QRIS (Berlaku 24 Jam)" : "Cash / Tunai di Tempat"}
-              </span>
-            </div>
-            <div className="flex justify-between border-t border-[var(--line)] pt-2 text-sm font-bold text-[var(--ink)]">
-              <span>Total Biaya Sewa:</span>
-              <span className="text-emerald-700">{formatIDR(estimate.total)}</span>
-            </div>
+
+            <button
+              type="submit"
+              disabled={loading || !estimate || Boolean(overlappingBooking)}
+              className="btn-sheen rounded-xl bg-[var(--accent)] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-teal-500 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed shrink-0"
+            >
+              {loading
+                ? "Memproses..."
+                : overlappingBooking
+                ? "Pilih Tanggal Lain"
+                : "Lanjutkan Pemesanan →"}
+            </button>
           </div>
         )}
 
         {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={loading || !estimate || Boolean(overlappingBooking)}
-          className="w-full rounded-xl bg-[var(--ink)] py-3.5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-[var(--accent)] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-        >
-          {loading
-            ? "Memproses..."
-            : overlappingBooking
-            ? "Jadwal Bertabrakan (Silakan Pilih Tanggal Lain)"
-            : "Lanjutkan Pemesanan Gadget →"}
-        </button>
       </form>
 
-      {/* ================= MODAL POP-UP KETENTUAN, SYARAT & KEBIJAKAN DENDA ================= */}
+      {/* ================= MODAL S&K & KEBIJAKAN DENDA: LAYOUT 2 KOLOM TANPA SCROLL DI LAPTOP ================= */}
       {showTermsModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl max-h-[92vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200">
-            {/* Header Modal */}
-            <div className="p-4 sm:p-5 border-b border-[var(--line)] bg-[#f8fafc] flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
-                  Persetujuan Wajib Pelanggan
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="animate-modal relative w-full max-w-5xl max-h-[94vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-slate-800">
+            {/* Header Modal Compact */}
+            <div className="px-5 py-3.5 border-b border-[var(--line)] bg-[#f8fafc] dark:bg-slate-800/90 flex items-center justify-between shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300 px-2 py-0.5 rounded">
+                  Persetujuan Wajib
                 </span>
-                <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--ink)] mt-1">
+                <h3 className="font-[family-name:var(--font-display)] text-base sm:text-lg font-extrabold text-[var(--ink)]">
                   Syarat, Ketentuan &amp; Kebijakan Denda Rental
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTermsModal(false)}
-                className="h-8 w-8 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-500 hover:text-black transition"
+                className="h-7 w-7 rounded-full border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-gray-500 dark:text-slate-400 hover:text-black dark:hover:text-white transition"
               >
                 ✕
               </button>
             </div>
 
-            {/* Isi Ketentuan & Denda (Scrollable) */}
-            <div className="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs leading-relaxed text-[var(--ink)]">
-              {/* Ringkasan Singkat Pesanan */}
-              {estimate && (
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div>
-                    <span className="text-[10px] text-[var(--muted)] uppercase font-semibold">Unit yang Disewa</span>
-                    <p className="font-bold text-[var(--ink)]">{phone.model} ({phone.storage})</p>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-[var(--muted)] uppercase font-semibold">Durasi</span>
-                    <p className="font-bold text-[var(--ink)]">{estimate.days} Hari ({startDate} s/d {endDate})</p>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-[var(--muted)] uppercase font-semibold">Total Biaya</span>
-                    <p className="font-bold text-emerald-700">{formatIDR(estimate.total)}</p>
-                  </div>
-                </div>
-              )}
+            {/* Isi 2 Kolom Sejajar Agar Muat 1 Layar Penuh Tanpa Slide ke Bawah */}
+            <div className="p-4 sm:p-5 overflow-y-auto lg:overflow-visible grid gap-4 lg:grid-cols-[0.9fr_1.1fr] text-xs leading-relaxed text-[var(--ink)]">
+              {/* Kolom Kiri: Ringkasan + Ketentuan Pokok + Checkbox */}
+              <div className="flex flex-col justify-between space-y-3 lg:border-r lg:border-[var(--line)] lg:pr-5">
+                <div className="space-y-3">
+                  {estimate && (
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-3 grid grid-cols-3 gap-2 text-[11px]">
+                      <div>
+                        <span className="text-[10px] text-[var(--muted)] uppercase font-semibold block">Unit</span>
+                        <p className="font-bold text-[var(--ink)] truncate">{phone.model}</p>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-[var(--muted)] uppercase font-semibold block">Durasi</span>
+                        <p className="font-bold text-[var(--ink)]">{estimate.days} Hari</p>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] text-[var(--muted)] uppercase font-semibold block">Total</span>
+                        <p className="font-extrabold text-emerald-700 dark:text-emerald-400">{formatIDR(estimate.total)}</p>
+                      </div>
+                    </div>
+                  )}
 
-              {/* Bagian 1: Syarat & Ketentuan Pokok */}
-              <div className="space-y-2">
-                <h4 className="font-bold text-sm text-[var(--ink)] flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
-                  1. Ketentuan Pokok Peminjaman Unit:
-                </h4>
-                <ul className="list-disc list-inside space-y-1.5 text-[var(--muted)] pl-2">
-                  <li>
-                    <strong>Jaminan Identitas Fisik:</strong> Penyewa wajib menyerahkan e-KTP fisik asli saat serah terima unit di toko / pengantaran sebagai jaminan keamanan resmi selama masa sewa.
-                  </li>
-                  <li>
-                    <strong>Waktu Sewa Realtime:</strong> Sisa masa sewa berjalan secara realtime tepat sesuai durasi hari sejak waktu pemesanan / serah terima unit dilakukan.
-                  </li>
-                  <li>
-                    <strong>Penggunaan Wajar:</strong> Unit hanya diperbolehkan untuk keperluan legal dan wajar. Dilarang keras melakukan modifikasi hardware, pembongkaran casing, root, jailbreak, atau penghapusan label garansi resmi.
-                  </li>
-                  <li>
-                    <strong>Batas Pembayaran:</strong> Pembayaran (QRIS atau Cash) harus diselesaikan dalam batas kadaluarsa 24 jam sebelum unit dapat diserahkan.
-                  </li>
-                </ul>
-              </div>
-
-              {/* Bagian 2: Rincian Kebijakan Denda Pelanggaran Resmi Grent */}
-              <div className="space-y-2 pt-2 border-t border-[var(--line)]">
-                <h4 className="font-bold text-sm text-red-700 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-red-600"></span>
-                  2. Kebijakan Denda &amp; Sanksi Pelanggaran:
-                </h4>
-                <p className="text-[11px] text-[var(--muted)]">
-                  Apabila penyewa melanggar ketentuan atau terjadi kerusakan/keterlambatan, penyewa bersedia membayar denda sesuai tarif resmi berikut:
-                </p>
-
-                <div className="rounded-xl border border-red-200 bg-red-50/40 divide-y divide-red-200/80 text-[11px]">
-                  <div className="p-3">
-                    <p className="font-bold text-red-900">A. Keterlambatan Pengembalian (Late Return)</p>
-                    <p className="text-red-800/90 mt-0.5">
-                      Dikenakan biaya sewa harian berjalan + <strong>denda Rp 50.000 / hari keterlambatan</strong> jika terlambat tanpa konfirmasi perpanjangan minimal 6 jam sebelum masa sewa berakhir.
-                    </p>
-                  </div>
-
-                  <div className="p-3">
-                    <p className="font-bold text-red-900">B. Kerusakan Fisik Ringan (Body Lecet / Baret Dalam / Dent)</p>
-                    <p className="text-red-800/90 mt-0.5">
-                      Dikenakan biaya kompensasi rekondisi sebesar <strong>Rp 100.000 s/d Rp 350.000</strong> per titik kerusakan sesuai evaluasi fisik saat unit kembali.
-                    </p>
-                  </div>
-
-                  <div className="p-3">
-                    <p className="font-bold text-red-900">C. Kerusakan Fisik Berat / Fungsi (Layar Pecah, Terkena Air, Mati Total)</p>
-                    <p className="text-red-800/90 mt-0.5">
-                      Dikenakan biaya penggantian suku cadang resmi di <strong>Official Service Center</strong> sesuai nota tagihan servis aktual + biaya operasional penanganan unit.
-                    </p>
-                  </div>
-
-                  <div className="p-3">
-                    <p className="font-bold text-red-900">D. Kehilangan / Kerusakan Aksesoris Unit</p>
-                    <ul className="list-disc list-inside mt-0.5 space-y-0.5 text-red-800/90">
-                      <li>Charger / Adaptor Original Laptop: Denda <strong>Rp 450.000 - Rp 850.000</strong></li>
-                      <li>Kabel Data / Charger Smartphone: Denda <strong>Rp 150.000 - Rp 350.000</strong></li>
-                      <li>Tas Laptop / Sleeve Case: Denda <strong>Rp 150.000 - Rp 300.000</strong></li>
-                      <li>Apple Pencil / Stylus S-Pen: Denda <strong>Rp 800.000 - Rp 1.800.000</strong></li>
+                  <div className="space-y-1.5">
+                    <h4 className="font-bold text-xs sm:text-sm text-[var(--ink)] flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
+                      1. Ketentuan Pokok Peminjaman:
+                    </h4>
+                    <ul className="list-disc list-inside space-y-1 text-[11px] text-[var(--muted)]">
+                      <li>
+                        <strong>Jaminan Identitas:</strong> Serahkan e-KTP fisik asli saat serah terima unit sebagai jaminan resmi selama masa sewa.
+                      </li>
+                      <li>
+                        <strong>Waktu Sewa Realtime:</strong> Durasi berjalan tepat sesuai jumlah hari pemesanan sejak serah terima dilakukan.
+                      </li>
+                      <li>
+                        <strong>Penggunaan Wajar:</strong> Dilarang membongkar hardware, root/jailbreak, atau melepas stiker garansi Grent.
+                      </li>
+                      <li>
+                        <strong>Batas Pembayaran:</strong> Selesaikan pembayaran QRIS/Cash maksimal 24 jam sebelum unit diserahkan.
+                      </li>
                     </ul>
                   </div>
-
-                  <div className="p-3 bg-red-100/60">
-                    <p className="font-bold text-red-950">E. Kehilangan Total Unit / Penggelapan Barang</p>
-                    <p className="text-red-900 mt-0.5 leading-relaxed">
-                      Penyewa <strong>wajib mengganti 100% harga pasar unit baru</strong> yang setara, serta akan langsung dilaporkan dan diproses ke pihak berwajib sesuai <strong>KUHP Pasal 372 (Tindak Pidana Penggelapan)</strong>.
-                    </p>
-                  </div>
                 </div>
-              </div>
 
-              {/* Checkbox Persetujuan Wajib */}
-              <div className="pt-2">
-                <label className="flex items-start gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer select-none">
+                <label className="flex items-start gap-2.5 p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={agreeTerms}
                     onChange={(e) => setAgreeTerms(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    className="mt-0.5 h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
                   />
-                  <span className="text-xs font-bold text-emerald-950 leading-snug">
-                    Saya telah membaca, memahami, dan menyetujui seluruh ketentuan peminjaman serta bersedia membayar konsekuensi denda yang berlaku apabila terjadi pelanggaran.
+                  <span className="text-[11px] font-bold text-emerald-950 dark:text-emerald-200 leading-snug">
+                    Saya sudah membaca dan menyetujui seluruh ketentuan peminjaman serta kebijakan denda Grent.
                   </span>
                 </label>
+              </div>
+
+              {/* Kolom Kanan: Kebijakan Denda Compact */}
+              <div className="space-y-2">
+                <h4 className="font-bold text-xs sm:text-sm text-red-700 dark:text-red-400 flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-red-600"></span>
+                  2. Kebijakan Denda &amp; Sanksi Pelanggaran:
+                </h4>
+
+                <div className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/40 dark:bg-red-950/30 divide-y divide-red-200/70 dark:divide-red-900/50 text-[11px]">
+                  <div className="px-3 py-2">
+                    <p className="font-bold text-red-900 dark:text-red-300">A. Terlambat Mengembalikan (Late Return)</p>
+                    <p className="text-red-800/90 dark:text-red-200/90">Biaya sewa harian berjalan + <strong>denda Rp 50.000 / hari</strong> jika telat tanpa konfirmasi min. 6 jam sebelum selesai.</p>
+                  </div>
+                  <div className="px-3 py-2">
+                    <p className="font-bold text-red-900 dark:text-red-300">B. Kerusakan Fisik Ringan (Lecet / Baret / Dent)</p>
+                    <p className="text-red-800/90 dark:text-red-200/90">Biaya rekondisi <strong>Rp 100.000 – Rp 350.000</strong> per titik sesuai pemeriksaan fisik saat kembali.</p>
+                  </div>
+                  <div className="px-3 py-2">
+                    <p className="font-bold text-red-900 dark:text-red-300">C. Kerusakan Berat (Layar Pecah / Terkena Air / Mati)</p>
+                    <p className="text-red-800/90 dark:text-red-200/90">Biaya ganti suku cadang resmi di <strong>Official Service Center</strong> sesuai nota aktual.</p>
+                  </div>
+                  <div className="px-3 py-2">
+                    <p className="font-bold text-red-900 dark:text-red-300">D. Kehilangan Aksesoris Unit</p>
+                    <p className="text-red-800/90 dark:text-red-200/90">Adaptor Laptop: <strong>Rp 450rb–850rb</strong> · Kabel/Charger HP: <strong>Rp 150rb–350rb</strong> · Tas: <strong>Rp 150rb–300rb</strong> · Stylus: <strong>Rp 800rb–1,8jt</strong>.</p>
+                  </div>
+                  <div className="px-3 py-2 bg-red-100/60 dark:bg-red-950/60">
+                    <p className="font-bold text-red-950 dark:text-red-200">E. Kehilangan Total Unit / Penggelapan</p>
+                    <p className="text-red-900 dark:text-red-300">Wajib ganti <strong>100% harga pasar unit baru</strong> dan diproses hukum sesuai <strong>KUHP Pasal 372</strong>.</p>
+                  </div>
+                </div>
               </div>
             </div>
 
             {/* Footer Modal: Tombol Aksi */}
-            <div className="p-4 sm:p-5 border-t border-[var(--line)] bg-[#f8fafc] flex items-center justify-end gap-3">
+            <div className="px-5 py-3 border-t border-[var(--line)] bg-[#f8fafc] dark:bg-slate-900 flex items-center justify-end gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowTermsModal(false)}
-                className="px-4 py-2.5 text-xs font-semibold rounded-xl border border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--ink)] hover:bg-gray-50 transition"
+                className="btn-tactile px-4 py-2 text-xs font-semibold rounded-xl border border-[var(--line)] bg-white dark:bg-slate-800 text-[var(--muted)] hover:text-[var(--ink)] hover:bg-gray-50 dark:hover:bg-slate-700"
               >
-                Batal / Periksa Kembali
+                Batal / Periksa Lagi
               </button>
 
               <button
                 type="button"
                 disabled={!agreeTerms || loading}
                 onClick={executeBookingOrder}
-                className="px-6 py-2.5 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-md transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="btn-sheen px-5 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 {loading ? "Memproses..." : "Saya Setuju & Konfirmasi Pesanan →"}
               </button>

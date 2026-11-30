@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { WhatsAppFloating } from "@/components/WhatsAppFloating";
 import { SiteShell } from "@/components/SiteShell";
@@ -19,13 +20,94 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="h-full antialiased">
-      <body className="min-h-full flex flex-col font-sans">
+    <html lang="id" className="h-full antialiased scroll-smooth" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('grent-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className="min-h-full flex flex-col font-sans text-[var(--ink)]">
         <SiteShell
           navbar={<Navbar />}
           footer={
-            <footer className="border-t border-[var(--line)] py-6 text-center text-sm text-[var(--muted)] print:hidden">
-              Grent · Rental Gadget Harian, Mingguan &amp; Bulanan
+            <footer className="mt-16 border-t border-[var(--line)] bg-white/80 backdrop-blur-sm print:hidden">
+              <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                  {/* Kolom 1: Brand */}
+                  <div className="sm:col-span-2 lg:col-span-2 space-y-3">
+                    <div className="flex items-center gap-2.5">
+                      <div data-light-surface="true" className="h-8 w-8 overflow-hidden rounded-xl bg-white shadow-xs border border-[var(--line)] p-0.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/logo.png"
+                          alt="Grent Logo"
+                          width={32}
+                          height={32}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                      <span className="text-lg font-black tracking-tight text-[var(--ink)]">
+                        Grent
+                      </span>
+                      <span className="rounded-md bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        Gadget Rental
+                      </span>
+                    </div>
+                    <p className="max-w-sm text-xs leading-relaxed text-[var(--muted)]">
+                      Layanan sewa laptop, MacBook, iPhone, dan iPad siap pakai untuk kuliah, kerja, event, maupun liburan. Unit terawat dengan proses cepat &amp; transparan.
+                    </p>
+                  </div>
+
+                  {/* Kolom 2: Navigasi Cepat */}
+                  <div className="space-y-2.5 text-xs">
+                    <p className="font-bold uppercase tracking-wider text-[var(--ink)]">
+                      Menu Navigasi
+                    </p>
+                    <ul className="space-y-2 text-[var(--muted)]">
+                      <li>
+                        <Link href="/" className="hover:text-[var(--accent)] transition">
+                          Beranda
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/katalog" className="hover:text-[var(--accent)] transition">
+                          Katalog Gadget
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/#promo" className="hover:text-[var(--accent)] transition">
+                          Paket &amp; Promo Hemat
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/#cara-sewa" className="hover:text-[var(--accent)] transition">
+                          Cara Sewa &amp; Syarat
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Kolom 3: Kontak & Jam Buka */}
+                  <div className="space-y-2.5 text-xs">
+                    <p className="font-bold uppercase tracking-wider text-[var(--ink)]">
+                      Layanan Pelanggan
+                    </p>
+                    <p className="text-[var(--muted)] leading-relaxed">
+                      Jl. Margonda Raya No. 525, Pondok Cina, Kota Depok
+                    </p>
+                    <p className="text-emerald-700 font-semibold">
+                      Buka Setiap Hari: 09.30 – 19.30 WIB
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-8 border-t border-[var(--line)]/70 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--muted)]">
+                  <p>© {new Date().getFullYear()} Grent Gadget Rental. Hak cipta dilindungi.</p>
+                  <p>Sewa Harian · Mingguan · Bulanan</p>
+                </div>
+              </div>
             </footer>
           }
           whatsapp={<WhatsAppFloating />}

@@ -49,8 +49,36 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
   const [phones, setPhones] = useState<Phone[]>([]);
   const [rentals, setRentals] = useState<Rental[]>([]);
   const [tab, setTab] = useState<TabType>(initialTab);
+  const [rentalSearch, setRentalSearch] = useState("");
+  const [rentalStatusFilter, setRentalStatusFilter] = useState<string>("ALL");
   const [message, setMessage] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+
+  const rentalStatusCounts = useMemo(() => {
+    const counts: Record<string, number> = { ALL: rentals.length };
+    for (const s of statuses) counts[s] = 0;
+    for (const r of rentals) {
+      counts[r.status] = (counts[r.status] || 0) + 1;
+    }
+    return counts;
+  }, [rentals]);
+
+  const filteredRentals = useMemo(() => {
+    const q = rentalSearch.trim().toLowerCase();
+    return rentals.filter((r) => {
+      if (rentalStatusFilter !== "ALL" && r.status !== rentalStatusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        r.id.toLowerCase().includes(q) ||
+        r.customerName.toLowerCase().includes(q) ||
+        r.customerEmail.toLowerCase().includes(q) ||
+        r.customerPhone.toLowerCase().includes(q) ||
+        r.phone.model.toLowerCase().includes(q)
+      );
+    });
+  }, [rentals, rentalSearch, rentalStatusFilter]);
 
   // State untuk Profil Admin
   const [adminProfile, setAdminProfile] = useState<{
@@ -535,8 +563,8 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
             onClick={() => setTab("rentals")}
             className={`px-4 py-2 text-sm font-semibold rounded-lg transition ${
               tab === "rentals"
-                ? "bg-[var(--ink)] text-white shadow-sm"
-                : "border border-[var(--line)] bg-white text-[var(--muted)]"
+                ? "bg-[var(--cta)] text-white shadow-sm"
+                : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             Booking ({rentals.length})
@@ -546,8 +574,8 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
             onClick={() => setTab("phones")}
             className={`px-4 py-2 text-sm font-semibold rounded-lg transition cursor-pointer ${
               tab === "phones"
-                ? "bg-[var(--ink)] text-white shadow-sm"
-                : "border border-[var(--line)] bg-white text-[var(--muted)] hover:border-gray-400"
+                ? "bg-[var(--cta)] text-white shadow-sm"
+                : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             Katalog Gadget ({phones.length})
@@ -557,8 +585,8 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
             onClick={() => setTab("profile")}
             className={`px-4 py-2 text-sm font-semibold rounded-lg transition flex items-center gap-1.5 cursor-pointer ${
               tab === "profile"
-                ? "bg-[var(--ink)] text-white shadow-sm"
-                : "border border-[var(--line)] bg-white text-[var(--muted)] hover:border-gray-400"
+                ? "bg-[var(--cta)] text-white shadow-sm"
+                : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -601,6 +629,54 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
             </button>
           </div>
 
+          {/* Bar Pencarian & Filter Status Transaksi Admin */}
+          <div className="bg-[var(--surface)] p-4 rounded-2xl border border-[var(--line)] shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="relative flex-1 min-w-[230px]">
+                <input
+                  type="text"
+                  value={rentalSearch}
+                  onChange={(e) => setRentalSearch(e.target.value)}
+                  placeholder="Cari nama pelanggan, email, HP, unit, atau ID booking..."
+                  className="w-full rounded-xl border border-[var(--line)] bg-white dark:bg-slate-900 px-3.5 py-2 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)] pr-14"
+                />
+                {rentalSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setRentalSearch("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+              <p className="text-xs text-[var(--muted)]">
+                Menampilkan <strong className="text-[var(--ink)]">{filteredRentals.length}</strong> dari {rentals.length} transaksi
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {(["ALL", ...statuses] as const).map((statusKey) => {
+                const active = rentalStatusFilter === statusKey;
+                const label = statusKey === "ALL" ? "Semua" : statusKey;
+                return (
+                  <button
+                    key={statusKey}
+                    type="button"
+                    onClick={() => setRentalStatusFilter(statusKey)}
+                    className={`btn-tactile rounded-xl px-3 py-1.5 text-[11px] font-bold border transition cursor-pointer ${
+                      active
+                        ? "border-[var(--cta)] bg-[var(--cta)] text-white shadow-2xs"
+                        : "border-[var(--line)] bg-slate-50 dark:bg-slate-900 text-[var(--muted)] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    {label} ({rentalStatusCounts[statusKey] ?? 0})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="overflow-x-auto border border-[var(--line)] bg-[var(--surface)] rounded-2xl shadow-sm">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-[var(--line)] bg-[#f3f6f8] text-[var(--muted)]">
@@ -615,14 +691,16 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
               </tr>
             </thead>
             <tbody>
-              {rentals.length === 0 && (
+              {filteredRentals.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-[var(--muted)]">
-                    Belum ada booking.
+                    {rentals.length === 0
+                      ? "Belum ada booking."
+                      : "Tidak ada transaksi yang cocok dengan filter pencarian."}
                   </td>
                 </tr>
               )}
-              {rentals.map((rental) => (
+              {filteredRentals.map((rental) => (
                 <tr key={rental.id} className="border-b border-[var(--line)] last:border-0 hover:bg-[#fafbfc]">
                   <td className="px-4 py-3">
                     <p className="font-semibold text-[var(--ink)]">{rental.customerName}</p>
@@ -729,7 +807,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
           {/* Modal Inspeksi Pengembalian Gadget (Ide 1) */}
           {returnModalRental && (
             <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-              <div className="relative w-full max-w-xl max-h-[92vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200">
+              <div className="relative w-full max-w-xl max-h-[92vh] bg-white dark:bg-[var(--surface)] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-[var(--line)] animate-modal">
                 <div className="p-4 sm:p-5 border-b border-[var(--line)] bg-[#f8fafc] flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
@@ -1181,7 +1259,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="w-full rounded-xl bg-[var(--ink)] py-3 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] shadow-md transition disabled:opacity-50 cursor-pointer"
+                    className="w-full rounded-xl bg-[var(--cta)] py-3 text-xs sm:text-sm font-bold text-white hover:opacity-90 shadow-md transition disabled:opacity-50 cursor-pointer"
                   >
                     {savingProfile ? "Menyimpan Data..." : "Simpan Perubahan Profil Admin"}
                   </button>
@@ -1305,7 +1383,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
                 onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-                className="w-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs rounded-lg file:mr-2 file:border-0 file:bg-[var(--ink)] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-white file:rounded"
+                className="w-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs rounded-lg file:mr-2 file:border-0 file:bg-[var(--cta)] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-white file:rounded"
               />
             </div>
 
@@ -1323,7 +1401,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[var(--ink)] py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] transition shadow-sm"
+              className="w-full rounded-xl bg-[var(--cta)] py-2.5 text-xs sm:text-sm font-bold text-white hover:opacity-90 transition shadow-sm"
             >
               Simpan Gadget Baru
             </button>
@@ -1634,7 +1712,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="w-full rounded-xl bg-[var(--ink)] py-3 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] shadow-md transition disabled:opacity-50 cursor-pointer"
+                    className="w-full rounded-xl bg-[var(--cta)] py-3 text-xs sm:text-sm font-bold text-white hover:opacity-90 shadow-md transition disabled:opacity-50 cursor-pointer"
                   >
                     {savingProfile ? "Menyimpan Data..." : "Simpan Perubahan Profil Admin"}
                   </button>
@@ -1648,7 +1726,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
       {/* Modal / Dialog Edit Etalase Sewa */}
       {editingPhone && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[var(--surface)] p-6 shadow-2xl space-y-4 animate-modal border border-gray-100 dark:border-[var(--line)]">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div>
                 <h3 className="text-base font-bold text-[var(--ink)]">
@@ -1761,7 +1839,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/gif"
                   onChange={(e) => setEditImageFile(e.target.files?.[0] ?? null)}
-                  className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-1.5 text-xs file:mr-2 file:border-0 file:bg-[var(--ink)] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-white file:rounded"
+                  className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-1.5 text-xs file:mr-2 file:border-0 file:bg-[var(--cta)] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-white file:rounded"
                 />
               </div>
 
@@ -1799,7 +1877,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
                 <button
                   type="submit"
                   disabled={editLoading}
-                  className="px-5 py-2 text-xs font-bold text-white bg-[var(--ink)] hover:bg-[var(--accent)] rounded-xl shadow-sm transition disabled:opacity-50"
+                  className="px-5 py-2 text-xs font-bold text-white bg-[var(--cta)] hover:opacity-90 rounded-xl shadow-sm transition disabled:opacity-50"
                 >
                   {editLoading ? "Menyimpan..." : "Simpan Perubahan Etalase"}
                 </button>
@@ -2038,7 +2116,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="w-full rounded-xl bg-[var(--ink)] py-3 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] shadow-md transition disabled:opacity-50 cursor-pointer"
+                    className="w-full rounded-xl bg-[var(--cta)] py-3 text-xs sm:text-sm font-bold text-white hover:opacity-90 shadow-md transition disabled:opacity-50 cursor-pointer"
                   >
                     {savingProfile ? "Menyimpan Data..." : "Simpan Perubahan Profil Admin"}
                   </button>

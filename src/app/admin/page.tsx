@@ -17,7 +17,7 @@ export default async function AdminPage({ searchParams }: Props) {
     tab === "profile" ? "profile" : tab === "phones" ? "phones" : "rentals";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
       <div className="mb-6">
         <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-black text-[var(--ink)] tracking-tight">
           Admin Grent
