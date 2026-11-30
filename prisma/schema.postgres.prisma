@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Gadget {
+  id           String   @id @default(cuid())
+  model        String
+  category     String   @default("Smartphone") // Laptop | Smartphone | Tablet | Aksesoris
+  storage      String
+  color        String
+  dailyPrice   Int
+  weeklyPrice  Int?
+  monthlyPrice Int?
+  stock        Int      @default(1)
+  description  String
+  imageUrl     String?
+  imageEmoji   String   @default("📱")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  rentals      Rental[]
+}
+
+model Rental {
+  id              String       @id @default(cuid())
+  gadgetId        String
+  gadget          Gadget       @relation(fields: [gadgetId], references: [id])
+  customerName    String
+  customerPhone   String
+  customerEmail   String
+  startDate       DateTime
+  endDate         DateTime
+  rentalPackage   String       @default("HARIAN") // HARIAN | MINGGUAN | BULANAN
+  deliveryMethod  String       @default("PICKUP") // PICKUP | DELIVERY
+  deliveryAddress String?
+  paymentMethod   String       @default("CASH") // QRIS | CASH
+  paymentStatus   String       @default("UNPAID") // UNPAID | PAID
+  expiresAt       DateTime?
+  totalPrice      Int
+  status          RentalStatus @default(PENDING)
+  notes           String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+enum RentalStatus {
+  PENDING
+  APPROVED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model AdminProfile {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String
+  name      String
+  phone     String?
+  role      String?  @default("Staff Admin Operasional")
+  branch    String?  @default("Grent Margonda Depok")
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model CustomerProfile {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String
+  phone       String
+  address     String
+  birthInfo   String
+  idCardUrl   String
+  avatarUrl   String?
+  isCompleted Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+}

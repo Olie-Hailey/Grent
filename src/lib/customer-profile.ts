@@ -14,8 +14,6 @@ export type CustomerProfileData = {
   updatedAt: string;
 };
 
-let tableEnsured = false;
-
 export const VERIFIED_TESTER_ACCOUNTS: Record<
   string,
   {
@@ -33,7 +31,8 @@ export const VERIFIED_TESTER_ACCOUNTS: Record<
     address: "Jl. Margonda Raya No. 100, Beji, Depok, Jawa Barat 16424",
     birthInfo: "Jakarta, 17 Agustus 2002",
     idCardUrl: "/ktp-verified-demo.svg",
-    avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=RafiErbakti&backgroundColor=1a73e8",
+    avatarUrl:
+      "https://api.dicebear.com/7.x/avataaars/svg?seed=RafiErbakti&backgroundColor=1a73e8",
   },
   "rafi.demo@example.com": {
     name: "Rafi",
@@ -41,7 +40,8 @@ export const VERIFIED_TESTER_ACCOUNTS: Record<
     address: "Jl. Margonda Raya No. 100, Depok, Jawa Barat",
     birthInfo: "Jakarta, 17 Agustus 2002",
     idCardUrl: "/ktp-verified-demo.svg",
-    avatarUrl: "https://api.dicebear.com/7.x/initials/svg?seed=Rafi&backgroundColor=494c50",
+    avatarUrl:
+      "https://api.dicebear.com/7.x/initials/svg?seed=Rafi&backgroundColor=494c50",
   },
   "budi.santoso@example.com": {
     name: "Budi Santoso",
@@ -49,58 +49,61 @@ export const VERIFIED_TESTER_ACCOUNTS: Record<
     address: "Jl. Akses UI No. 45, Kelapa Dua, Depok",
     birthInfo: "Surabaya, 12 Mei 2001",
     idCardUrl: "/ktp-verified-demo.svg",
-    avatarUrl: "https://api.dicebear.com/7.x/initials/svg?seed=Budi%20Santoso&backgroundColor=0f9f8a",
+    avatarUrl:
+      "https://api.dicebear.com/7.x/initials/svg?seed=Budi%20Santoso&backgroundColor=0f9f8a",
   },
 };
 
-export async function ensureCustomerProfileTable() {
-  if (tableEnsured) return;
-  try {
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS CustomerProfile (
-        id TEXT PRIMARY KEY,
-        email TEXT UNIQUE NOT NULL,
-        name TEXT NOT NULL,
-        phone TEXT,
-        address TEXT,
-        birthInfo TEXT,
-        idCardUrl TEXT,
-        avatarUrl TEXT,
-        isCompleted INTEGER DEFAULT 0,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `);
-    tableEnsured = true;
-  } catch (err) {
-    console.error("Failed to ensure CustomerProfile table:", err);
-  }
+function mapCustomerProfile(record: {
+  id: string;
+  email: string;
+  name: string;
+  phone: string;
+  address: string;
+  birthInfo: string;
+  idCardUrl: string;
+  avatarUrl: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}): CustomerProfileData {
+  const isFullyFilled = Boolean(
+    record.name?.trim() &&
+      record.phone?.trim() &&
+      record.address?.trim() &&
+      record.birthInfo?.trim() &&
+      record.idCardUrl?.trim()
+  );
+
+  return {
+    id: record.id,
+    email: record.email,
+    name: record.name,
+    phone: record.phone || "",
+    address: record.address || "",
+    birthInfo: record.birthInfo || "",
+    idCardUrl: record.idCardUrl || "",
+    avatarUrl: record.avatarUrl || "",
+    isCompleted: isFullyFilled,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
 }
 
-export async function getCustomerProfileByEmail(email: string): Promise<CustomerProfileData | null> {
-  await ensureCustomerProfileTable();
+/**
+ * Mengambil profil pelanggan melalui Prisma ORM (kompatibel SQLite & PostgreSQL),
+ * dan otomatis melengkapi akun demo terdaftar jika belum ada di database.
+ */
+export async function getCustomerProfileByEmail(
+  email: string
+): Promise<CustomerProfileData | null> {
   const cleanEmail = email.trim().toLowerCase();
 
   try {
-    const rows = (await prisma.$queryRawUnsafe(
-      `SELECT * FROM CustomerProfile WHERE email = ? LIMIT 1`,
-      cleanEmail
-    )) as Array<{
-      id: string;
-      email: string;
-      name: string;
-      phone: string | null;
-      address: string | null;
-      birthInfo: string | null;
-      idCardUrl: string | null;
-      avatarUrl: string | null;
-      isCompleted: number;
-      createdAt: string;
-      updatedAt: string;
-    }>;
+    const existing = await prisma.customerProfile.findUnique({
+      where: { email: cleanEmail },
+    });
 
-    // Jika belum ada atau belum lengkap tetapi termasuk akun tester khusus:
-    if (!rows || rows.length === 0 || rows[0].isCompleted === 0) {
+    if (!existing || !existing.isCompleted) {
       const preset = VERIFIED_TESTER_ACCOUNTS[cleanEmail];
       if (preset) {
         return await upsertCustomerProfile({
@@ -115,35 +118,16 @@ export async function getCustomerProfileByEmail(email: string): Promise<Customer
       }
     }
 
-    if (!rows || rows.length === 0) return null;
-    const r = rows[0];
-
-    const isFullyFilled = Boolean(
-      r.name?.trim() &&
-      r.phone?.trim() &&
-      r.address?.trim() &&
-      r.birthInfo?.trim() &&
-      r.idCardUrl?.trim()
-    );
-
-    return {
-      id: r.id,
-      email: r.email,
-      name: r.name,
-      phone: r.phone || "",
-      address: r.address || "",
-      birthInfo: r.birthInfo || "",
-      idCardUrl: r.idCardUrl || "",
-      avatarUrl: r.avatarUrl || "",
-      isCompleted: isFullyFilled,
-      createdAt: String(r.createdAt),
-      updatedAt: String(r.updatedAt),
-    };
+    if (!existing) return null;
+    return mapCustomerProfile(existing);
   } catch {
     return null;
   }
 }
 
+/**
+ * Menyimpan atau memperbarui profil pelanggan melalui Prisma ORM.
+ */
 export async function upsertCustomerProfile({
   email,
   name,
@@ -161,109 +145,51 @@ export async function upsertCustomerProfile({
   idCardUrl?: string;
   avatarUrl?: string;
 }): Promise<CustomerProfileData> {
-  await ensureCustomerProfileTable();
   const cleanEmail = email.trim().toLowerCase();
 
-  const existing = await (async () => {
-    try {
-      const r = (await prisma.$queryRawUnsafe(
-        `SELECT * FROM CustomerProfile WHERE email = ? LIMIT 1`,
-        cleanEmail
-      )) as Array<Record<string, unknown>>;
-      return r && r.length > 0 ? r[0] : null;
-    } catch {
-      return null;
-    }
-  })();
+  const existing = await prisma.customerProfile
+    .findUnique({ where: { email: cleanEmail } })
+    .catch(() => null);
 
-  const nowStr = new Date().toISOString();
+  const finalName = (name || existing?.name || "Customer Grent").trim();
+  const finalPhone = (phone ?? existing?.phone ?? "").trim();
+  const finalAddress = (address ?? existing?.address ?? "").trim();
+  const finalBirthInfo = (birthInfo ?? existing?.birthInfo ?? "").trim();
+  const finalIdCardUrl = (idCardUrl ?? existing?.idCardUrl ?? "").trim();
+  const finalAvatarUrl = (avatarUrl ?? existing?.avatarUrl ?? "").trim();
 
-  const finalName = (name || (existing?.name as string) || "Customer Grent").trim();
-  const finalPhone = (phone ?? (existing?.phone as string) ?? "").trim();
-  const finalAddress = (address ?? (existing?.address as string) ?? "").trim();
-  const finalBirthInfo = (birthInfo ?? (existing?.birthInfo as string) ?? "").trim();
-  const finalIdCardUrl = (idCardUrl ?? (existing?.idCardUrl as string) ?? "").trim();
-  const finalAvatarUrl = (avatarUrl ?? (existing?.avatarUrl as string) ?? "").trim();
-
-  // Wajib isi: Foto KTP, Nama, Alamat, TTL, Email dan nomor telepon
+  // Wajib isi: Foto KTP, Nama, Alamat, TTL, Email, dan nomor telepon
   const isCompleted = Boolean(
     finalName &&
-    cleanEmail &&
-    finalPhone &&
-    finalAddress &&
-    finalBirthInfo &&
-    finalIdCardUrl
+      cleanEmail &&
+      finalPhone &&
+      finalAddress &&
+      finalBirthInfo &&
+      finalIdCardUrl
   );
 
-  const isCompletedInt = isCompleted ? 1 : 0;
+  const saved = await prisma.customerProfile.upsert({
+    where: { email: cleanEmail },
+    update: {
+      name: finalName,
+      phone: finalPhone,
+      address: finalAddress,
+      birthInfo: finalBirthInfo,
+      idCardUrl: finalIdCardUrl,
+      avatarUrl: finalAvatarUrl,
+      isCompleted,
+    },
+    create: {
+      email: cleanEmail,
+      name: finalName,
+      phone: finalPhone,
+      address: finalAddress,
+      birthInfo: finalBirthInfo,
+      idCardUrl: finalIdCardUrl,
+      avatarUrl: finalAvatarUrl,
+      isCompleted,
+    },
+  });
 
-  if (existing) {
-    await prisma.$executeRawUnsafe(
-      `UPDATE CustomerProfile
-       SET name = ?, phone = ?, address = ?, birthInfo = ?, idCardUrl = ?, avatarUrl = ?, isCompleted = ?, updatedAt = ?
-       WHERE email = ?`,
-      finalName,
-      finalPhone,
-      finalAddress,
-      finalBirthInfo,
-      finalIdCardUrl,
-      finalAvatarUrl,
-      isCompletedInt,
-      nowStr,
-      cleanEmail
-    );
-  } else {
-    const id = `cp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO CustomerProfile (id, email, name, phone, address, birthInfo, idCardUrl, avatarUrl, isCompleted, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      id,
-      cleanEmail,
-      finalName,
-      finalPhone,
-      finalAddress,
-      finalBirthInfo,
-      finalIdCardUrl,
-      finalAvatarUrl,
-      isCompletedInt,
-      nowStr,
-      nowStr
-    );
-  }
-
-  const updatedRows = (await prisma.$queryRawUnsafe(
-    `SELECT * FROM CustomerProfile WHERE email = ? LIMIT 1`,
-    cleanEmail
-  )) as Array<{
-    id: string;
-    email: string;
-    name: string;
-    phone: string | null;
-    address: string | null;
-    birthInfo: string | null;
-    idCardUrl: string | null;
-    avatarUrl: string | null;
-    isCompleted: number;
-    createdAt: string;
-    updatedAt: string;
-  }>;
-
-  if (!updatedRows || updatedRows.length === 0) {
-    throw new Error("Gagal menyimpan profil customer");
-  }
-
-  const u = updatedRows[0];
-  return {
-    id: u.id,
-    email: u.email,
-    name: u.name,
-    phone: u.phone || "",
-    address: u.address || "",
-    birthInfo: u.birthInfo || "",
-    idCardUrl: u.idCardUrl || "",
-    avatarUrl: u.avatarUrl || "",
-    isCompleted: Boolean(u.isCompleted),
-    createdAt: String(u.createdAt),
-    updatedAt: String(u.updatedAt),
-  };
+  return mapCustomerProfile(saved);
 }

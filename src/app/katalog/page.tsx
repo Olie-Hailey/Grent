@@ -44,15 +44,6 @@ export default async function KatalogPage({
     where.category = category;
   }
 
-  if (q) {
-    where.OR = [
-      { model: { contains: q } },
-      { color: { contains: q } },
-      { storage: { contains: q } },
-      { category: { contains: q } },
-    ];
-  }
-
   if (availableOnly) {
     where.stock = { gt: 0 };
   }
@@ -68,10 +59,22 @@ export default async function KatalogPage({
 
   await expireOverdueRentals();
 
-  const gadgets = await prisma.gadget.findMany({
+  const rawGadgets = await prisma.gadget.findMany({
     where,
     orderBy,
   });
+
+  // Saring teks di JS agar pencarian selalu case-insensitive di SQLite maupun PostgreSQL
+  const qLower = q.toLowerCase();
+  const gadgets = qLower
+    ? rawGadgets.filter(
+        (g) =>
+          g.model.toLowerCase().includes(qLower) ||
+          g.color.toLowerCase().includes(qLower) ||
+          g.storage.toLowerCase().includes(qLower) ||
+          g.category.toLowerCase().includes(qLower)
+      )
+    : rawGadgets;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">

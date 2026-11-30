@@ -14,107 +14,80 @@ export type AdminProfileData = {
   updatedAt: string;
 };
 
-let tableEnsured = false;
-
-export async function ensureAdminProfileTable() {
-  if (tableEnsured) return;
-  try {
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS AdminProfile (
-        id TEXT PRIMARY KEY,
-        username TEXT UNIQUE NOT NULL,
-        email TEXT NOT NULL,
-        name TEXT NOT NULL,
-        phone TEXT,
-        role TEXT DEFAULT 'Staff Admin Operasional',
-        branch TEXT DEFAULT 'Grent Margonda Depok',
-        avatarUrl TEXT,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `);
-    tableEnsured = true;
-  } catch (err) {
-    console.error("Failed to ensure AdminProfile table:", err);
-  }
+function mapAdminProfile(record: {
+  id: string;
+  username: string;
+  email: string;
+  name: string;
+  phone: string | null;
+  role: string | null;
+  branch: string | null;
+  avatarUrl: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}): AdminProfileData {
+  return {
+    id: record.id,
+    username: record.username,
+    email: record.email,
+    name: record.name,
+    phone: record.phone || "",
+    role: record.role || "Staff Admin Operasional",
+    branch: record.branch || "Grent Margonda Depok",
+    avatarUrl: record.avatarUrl || "",
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
 }
 
+/**
+ * Mengambil profil admin melalui Prisma ORM agar kompatibel dengan SQLite maupun PostgreSQL.
+ */
 export async function getAdminProfile(username = "admin"): Promise<AdminProfileData> {
-  await ensureAdminProfileTable();
   const creds = getAdminCredentials();
 
   try {
-    const rows = (await prisma.$queryRawUnsafe(
-      `SELECT * FROM AdminProfile WHERE username = ? LIMIT 1`,
-      username
-    )) as Array<{
-      id: string;
-      username: string;
-      email: string;
-      name: string;
-      phone: string | null;
-      role: string | null;
-      branch: string | null;
-      avatarUrl: string | null;
-      createdAt: string;
-      updatedAt: string;
-    }>;
+    const existing = await prisma.adminProfile.findUnique({
+      where: { username },
+    });
 
-    if (rows && rows.length > 0) {
-      const r = rows[0];
-      return {
-        id: r.id,
-        username: r.username,
-        email: r.email,
-        name: r.name,
-        phone: r.phone || "",
-        role: r.role || "Staff Admin Operasional",
-        branch: r.branch || "Grent Margonda Depok",
-        avatarUrl: r.avatarUrl || "",
-        createdAt: String(r.createdAt),
-        updatedAt: String(r.updatedAt),
-      };
+    if (existing) {
+      return mapAdminProfile(existing);
     }
+
+    const created = await prisma.adminProfile.create({
+      data: {
+        username: creds.username || username,
+        email: creds.email || "admin@staffadmin.id",
+        name: "Petugas Admin Grent",
+        phone: "0812-0000-0000",
+        role: "Super Admin Operasional",
+        branch: "Grent Margonda Raya, Depok",
+        avatarUrl: "/logo.png",
+      },
+    });
+
+    return mapAdminProfile(created);
   } catch {
-    // ignore
+    const now = new Date().toISOString();
+    return {
+      id: "admin_default",
+      username: creds.username || username,
+      email: creds.email || "admin@staffadmin.id",
+      name: "Petugas Admin Grent",
+      phone: "0812-0000-0000",
+      role: "Super Admin Operasional",
+      branch: "Grent Margonda Raya, Depok",
+      avatarUrl: "/logo.png",
+      createdAt: now,
+      updatedAt: now,
+    };
   }
-
-  // Jika belum ada di database, buat profil default dari kredensial admin
-  const defaultProfile: AdminProfileData = {
-    id: "admin_default",
-    username: creds.username || "admin",
-    email: creds.email || "admin@staffadmin.id",
-    name: "Petugas Admin Grent",
-    phone: "0895-6229-96629",
-    role: "Super Admin Operasional",
-    branch: "Grent Margonda Raya, Depok",
-    avatarUrl: "/logo.png",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-
-  try {
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO AdminProfile (id, username, email, name, phone, role, branch, avatarUrl, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      defaultProfile.id,
-      defaultProfile.username,
-      defaultProfile.email,
-      defaultProfile.name,
-      defaultProfile.phone,
-      defaultProfile.role,
-      defaultProfile.branch,
-      defaultProfile.avatarUrl,
-      defaultProfile.createdAt,
-      defaultProfile.updatedAt
-    );
-  } catch {
-    // fallback silent
-  }
-
-  return defaultProfile;
 }
 
+/**
+ * Memperbarui atau membuat profil admin melalui Prisma ORM.
+ */
 export async function updateAdminProfile({
   username = "admin",
   name,
@@ -132,9 +105,7 @@ export async function updateAdminProfile({
   branch?: string;
   avatarUrl?: string;
 }): Promise<AdminProfileData> {
-  await ensureAdminProfileTable();
   const current = await getAdminProfile(username);
-  const nowStr = new Date().toISOString();
 
   const finalName = (name || current.name).trim();
   const finalEmail = (email || current.email).trim();
@@ -143,19 +114,26 @@ export async function updateAdminProfile({
   const finalBranch = (branch ?? current.branch).trim();
   const finalAvatar = (avatarUrl ?? current.avatarUrl).trim();
 
-  await prisma.$executeRawUnsafe(
-    `UPDATE AdminProfile
-     SET name = ?, email = ?, phone = ?, role = ?, branch = ?, avatarUrl = ?, updatedAt = ?
-     WHERE username = ?`,
-    finalName,
-    finalEmail,
-    finalPhone,
-    finalRole,
-    finalBranch,
-    finalAvatar,
-    nowStr,
-    username
-  );
+  const updated = await prisma.adminProfile.upsert({
+    where: { username },
+    update: {
+      name: finalName,
+      email: finalEmail,
+      phone: finalPhone,
+      role: finalRole,
+      branch: finalBranch,
+      avatarUrl: finalAvatar,
+    },
+    create: {
+      username,
+      name: finalName,
+      email: finalEmail,
+      phone: finalPhone,
+      role: finalRole,
+      branch: finalBranch,
+      avatarUrl: finalAvatar,
+    },
+  });
 
-  return getAdminProfile(username);
+  return mapAdminProfile(updated);
 }

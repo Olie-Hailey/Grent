@@ -19,13 +19,22 @@ export function PhoneImage({
       className={`relative w-full flex items-center justify-center overflow-hidden rounded-xl bg-white dark:bg-slate-100 border border-slate-200/70 dark:border-slate-700 ${className}`}
     >
       {imageUrl ? (
-        <Image
-          src={imageUrl}
-          alt={alt}
-          fill
-          className="object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-105"
-          sizes="(max-width:768px) 100vw, 33vw"
-        />
+        imageUrl.startsWith("data:") ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={imageUrl}
+            alt={alt}
+            className="h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+        ) : (
+          <Image
+            src={imageUrl}
+            alt={alt}
+            fill
+            className="object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-105"
+            sizes="(max-width:768px) 100vw, 33vw"
+          />
+        )
       ) : (
         <div className="flex flex-col items-center justify-center text-center p-3">
           <svg className="h-9 w-9 text-slate-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

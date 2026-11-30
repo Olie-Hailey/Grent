@@ -136,8 +136,19 @@ const gadgets = [
 ];
 
 async function main() {
-  await prisma.rental.deleteMany();
-  await prisma.gadget.deleteMany();
+  const forceReset = process.argv.includes("--force");
+  const existingCount = await prisma.gadget.count();
+
+  if (existingCount > 0 && !forceReset) {
+    console.log(`Data gadget sudah tersedia (${existingCount} unit), melewati seed.`);
+    return;
+  }
+
+  if (forceReset) {
+    await prisma.rental.deleteMany();
+    await prisma.gadget.deleteMany();
+  }
+
   await prisma.gadget.createMany({ data: gadgets });
   console.log(`Berhasil melakukan seed ${gadgets.length} unit gadget.`);
 }
