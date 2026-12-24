@@ -82,6 +82,7 @@ export function UserMenu({ customer }: { customer: CustomerPayload | null }) {
           <img
             src={customer.image}
             alt={customer.name}
+            referrerPolicy="no-referrer"
             className="h-6 w-6 rounded-full object-cover"
           />
         ) : (

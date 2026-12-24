@@ -12,55 +12,15 @@ export function NavLinks({
   hasCustomer?: boolean;
 }) {
   const pathname = usePathname();
-  const [activeSection, setActiveSection] = useState<string>("");
   const navContainerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
-
-  useEffect(() => {
-    if (pathname !== "/") return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(`#${entry.target.id}`);
-          }
-        }
-      },
-      {
-        rootMargin: "-20% 0px -60% 0px",
-        threshold: 0,
-      }
-    );
-
-    const promoEl = document.getElementById("promo");
-    const caraSewaEl = document.getElementById("cara-sewa");
-    const lokasiEl = document.getElementById("lokasi");
-
-    if (promoEl) observer.observe(promoEl);
-    if (caraSewaEl) observer.observe(caraSewaEl);
-    if (lokasiEl) observer.observe(lokasiEl);
-
-    const handleScroll = () => {
-      if (window.scrollY < 200) {
-        setActiveSection("");
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [pathname]);
 
   const links = [
     {
       href: "/",
       label: "Beranda",
-      isActive: pathname === "/" && !activeSection,
+      isActive: pathname === "/",
     },
     {
       href: "/katalog",
@@ -77,14 +37,14 @@ export function NavLinks({
         ]
       : []),
     {
-      href: "/#promo",
+      href: "/promo",
       label: "Promo",
-      isActive: pathname === "/" && activeSection === "#promo",
+      isActive: pathname === "/promo",
     },
     {
-      href: "/#cara-sewa",
+      href: "/cara-sewa",
       label: "Cara Sewa",
-      isActive: pathname === "/" && activeSection === "#cara-sewa",
+      isActive: pathname === "/cara-sewa",
     },
   ];
 
@@ -135,13 +95,6 @@ export function NavLinks({
               itemRefs.current[link.href] = el;
             }}
             href={link.href}
-            onClick={() => {
-              if (link.href.startsWith("/#")) {
-                setActiveSection(link.href.replace("/", ""));
-              } else if (link.href === "/") {
-                setActiveSection("");
-              }
-            }}
             className={`relative z-10 px-3 py-1.5 text-xs sm:text-sm rounded-lg transition-colors duration-200 whitespace-nowrap ${
               link.isActive
                 ? "text-[var(--ink)] font-bold"

@@ -173,6 +173,7 @@ export function CustomerProfileForm({
                     <img
                       src={avatarUrl}
                       alt={name}
+                      referrerPolicy="no-referrer"
                       className="h-full w-full object-cover"
                     />
                   ) : (

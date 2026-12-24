@@ -43,7 +43,7 @@ export function FaqSection() {
   }
 
   return (
-    <section className="my-16 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
+    <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
       <div className="mb-10 text-center max-w-xl mx-auto">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
           FAQ

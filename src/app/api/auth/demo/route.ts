@@ -1,10 +1,25 @@
 import { NextResponse } from "next/server";
-import { CUSTOMER_COOKIE, createCustomerSessionToken } from "@/lib/auth";
+import {
+  CUSTOMER_COOKIE,
+  createCustomerSessionToken,
+  getAppOrigin,
+  isDemoLoginEnabled,
+} from "@/lib/auth";
 import { getCustomerProfileByEmail } from "@/lib/customer-profile";
 
 export async function GET(request: Request) {
+  const origin = getAppOrigin(request);
+
+  if (!isDemoLoginEnabled()) {
+    return NextResponse.redirect(new URL("/login?error=DemoDisabled", origin));
+  }
+
   const { searchParams } = new URL(request.url);
-  const next = searchParams.get("next") || "/katalog";
+  const nextRaw = searchParams.get("next") || "/katalog";
+  const safeNext =
+    nextRaw.startsWith("/") && !nextRaw.startsWith("//")
+      ? nextRaw
+      : "/katalog";
 
   const email = "rafi.erbakti@example.com";
   const name = "Rafi Erbakti";
@@ -21,7 +36,7 @@ export async function GET(request: Request) {
     image,
   });
 
-  const redirectUrl = new URL(next.startsWith("/") ? next : "/katalog", request.url);
+  const redirectUrl = new URL(safeNext, origin);
   const response = NextResponse.redirect(redirectUrl);
 
   response.cookies.set(CUSTOMER_COOKIE, token, {

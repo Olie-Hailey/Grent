@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PhoneCard, PhoneCardData } from "@/components/PhoneCard";
 import { PhoneImage } from "@/components/PhoneImage";
 import { useToast } from "@/components/ToastProvider";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import { formatIDR } from "@/lib/utils";
 
 /**
@@ -14,6 +15,8 @@ export function CatalogGridWithCompare({ gadgets }: { gadgets: PhoneCardData[] }
   const { showToast } = useToast();
   const [compareItems, setCompareItems] = useState<PhoneCardData[]>([]);
   const [showModal, setShowModal] = useState(false);
+
+  useEscapeKey(showModal, () => setShowModal(false));
 
   function toggleCompare(phone: PhoneCardData) {
     setCompareItems((prev) => {
@@ -89,7 +92,12 @@ export function CatalogGridWithCompare({ gadgets }: { gadgets: PhoneCardData[] }
 
       {/* Modal Perbandingan Side-by-Side */}
       {showModal && compareItems.length >= 2 && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Perbandingan spesifikasi dan tarif gadget"
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+        >
           <div className="animate-modal w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3.5 mb-4">
               <div>
@@ -102,6 +110,7 @@ export function CatalogGridWithCompare({ gadgets }: { gadgets: PhoneCardData[] }
               </div>
               <button
                 type="button"
+                aria-label="Tutup perbandingan"
                 onClick={() => setShowModal(false)}
                 className="h-8 w-8 rounded-full border border-[var(--line)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
               >

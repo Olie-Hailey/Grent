@@ -4,51 +4,85 @@ import {
   CUSTOMER_COOKIE,
   OAUTH_STATE_COOKIE,
   createCustomerSessionToken,
+  getAdminCredentials,
+  getAppOrigin,
+  getGoogleRedirectUri,
+  isGoogleOAuthConfigured,
 } from "@/lib/auth";
+import {
+  getCustomerProfileByEmail,
+  upsertCustomerProfile,
+} from "@/lib/customer-profile";
+
+function redirectWithClearState(url: URL) {
+  const res = NextResponse.redirect(url);
+  res.cookies.delete(OAUTH_STATE_COOKIE);
+  return res;
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
+  const oauthError = searchParams.get("error");
   const code = searchParams.get("code");
   const state = searchParams.get("state");
+  const origin = getAppOrigin(request);
+
+  if (oauthError) {
+    const codeKey =
+      oauthError === "access_denied"
+        ? "GoogleAccessDenied"
+        : "GoogleAuthFailed";
+    return redirectWithClearState(
+      new URL(`/login?error=${codeKey}`, origin)
+    );
+  }
 
   let nextUrl = "/";
   let stateNonce = "";
   if (state) {
     try {
       const decoded = JSON.parse(Buffer.from(state, "base64url").toString("utf-8"));
-      if (decoded.next && typeof decoded.next === "string" && decoded.next.startsWith("/") && !decoded.next.startsWith("//")) {
+      if (
+        decoded.next &&
+        typeof decoded.next === "string" &&
+        decoded.next.startsWith("/") &&
+        !decoded.next.startsWith("//")
+      ) {
         nextUrl = decoded.next;
       }
       if (typeof decoded.nonce === "string") {
         stateNonce = decoded.nonce;
       }
     } catch {
-      // ignore state parse error
+      // Abaikan format state rusak; validasi nonce di bawah akan menolak request
     }
   }
 
   const cookieStore = await cookies();
   const expectedNonce = cookieStore.get(OAUTH_STATE_COOKIE)?.value;
   if (!expectedNonce || !stateNonce || expectedNonce !== stateNonce) {
-    const errRes = NextResponse.redirect(new URL("/login?error=InvalidOAuthState", request.url));
-    errRes.cookies.delete(OAUTH_STATE_COOKIE);
-    return errRes;
+    return redirectWithClearState(
+      new URL("/login?error=InvalidOAuthState", origin)
+    );
   }
 
   if (!code) {
-    return NextResponse.redirect(new URL("/login?error=GoogleAuthFailed", request.url));
+    return redirectWithClearState(
+      new URL("/login?error=GoogleAuthFailed", origin)
+    );
   }
 
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-
-  if (!clientId || !clientSecret) {
-    return NextResponse.redirect(new URL("/login?error=GoogleNotConfigured", request.url));
+  if (!isGoogleOAuthConfigured()) {
+    return redirectWithClearState(
+      new URL("/login?error=GoogleNotConfigured", origin)
+    );
   }
+
+  const clientId = process.env.GOOGLE_CLIENT_ID!.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET!.trim();
 
   try {
-    const origin = new URL(request.url).origin;
-    const redirectUri = `${origin}/api/auth/google/callback`;
+    const redirectUri = getGoogleRedirectUri(request);
 
     // 1. Tukar auth code dengan access token
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -69,6 +103,9 @@ export async function GET(request: Request) {
 
     const tokenData = await tokenRes.json();
     const accessToken = tokenData.access_token;
+    if (typeof accessToken !== "string" || !accessToken) {
+      throw new Error("Access token Google tidak ditemukan");
+    }
 
     // 2. Ambil profil user Google
     const userRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
@@ -80,17 +117,58 @@ export async function GET(request: Request) {
     }
 
     const profile = await userRes.json();
-    // profile contains: sub, name, email, picture, etc.
+    if (typeof profile.email !== "string" || !profile.email.trim()) {
+      return redirectWithClearState(
+        new URL("/login?error=GoogleAuthFailed", origin)
+      );
+    }
+
+    const cleanEmail = profile.email.trim().toLowerCase();
+    if (cleanEmail === getAdminCredentials().email.toLowerCase()) {
+      return redirectWithClearState(
+        new URL("/login?error=AdminUseStaffLogin", origin)
+      );
+    }
+
+    const googleName =
+      typeof profile.name === "string" && profile.name.trim()
+        ? profile.name.trim().slice(0, 80)
+        : cleanEmail.split("@")[0];
+    const googlePicture =
+      typeof profile.picture === "string" && profile.picture.startsWith("https://")
+        ? profile.picture
+        : undefined;
+
+    // 3. Sinkronkan profil dasar ke database tanpa menimpa data KTP/profil user
+    let existing = null;
+    try {
+      existing = await getCustomerProfileByEmail(cleanEmail);
+      if (!existing) {
+        existing = await upsertCustomerProfile({
+          email: cleanEmail,
+          name: googleName,
+          avatarUrl: googlePicture,
+        });
+      } else if (!existing.avatarUrl && googlePicture) {
+        existing = await upsertCustomerProfile({
+          email: cleanEmail,
+          name: existing.name,
+          avatarUrl: googlePicture,
+        });
+      }
+    } catch {
+      // Login tetap dilanjutkan meski sinkronisasi profil database sedang terganggu
+    }
 
     const sessionToken = await createCustomerSessionToken({
       role: "customer",
-      sub: profile.sub || `google_${Date.now()}`,
-      name: profile.name || "Customer Grent",
-      email: profile.email,
-      image: profile.picture,
+      sub: typeof profile.sub === "string" && profile.sub ? profile.sub : `google_${Date.now()}`,
+      name: existing?.name || googleName,
+      email: cleanEmail,
+      image: existing?.avatarUrl || googlePicture || undefined,
     });
 
-    const response = NextResponse.redirect(new URL(nextUrl, request.url));
+    const response = NextResponse.redirect(new URL(nextUrl, origin));
     response.cookies.delete(OAUTH_STATE_COOKIE);
     response.cookies.set(CUSTOMER_COOKIE, sessionToken, {
       httpOnly: true,
@@ -102,6 +180,8 @@ export async function GET(request: Request) {
 
     return response;
   } catch {
-    return NextResponse.redirect(new URL("/login?error=GoogleCallbackError", request.url));
+    return redirectWithClearState(
+      new URL("/login?error=GoogleCallbackError", origin)
+    );
   }
 }

@@ -3,6 +3,8 @@
 import { FormEvent, useEffect, useState, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { PhoneImage } from "@/components/PhoneImage";
+import { useToast } from "@/components/ToastProvider";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import { formatIDR, toDateInputValue } from "@/lib/utils";
 
 type Phone = {
@@ -46,6 +48,7 @@ const statuses = ["PENDING", "APPROVED", "ACTIVE", "COMPLETED", "CANCELLED"] as 
 
 export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [phones, setPhones] = useState<Phone[]>([]);
   const [rentals, setRentals] = useState<Rental[]>([]);
   const [tab, setTab] = useState<TabType>(initialTab);
@@ -143,6 +146,13 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
   });
   const [processingReturn, setProcessingReturn] = useState(false);
 
+  useEscapeKey(Boolean(returnModalRental) && !processingReturn, () =>
+    setReturnModalRental(null)
+  );
+  useEscapeKey(Boolean(editingPhone) && !editLoading, () =>
+    setEditingPhone(null)
+  );
+
   function openReturnModal(rental: Rental) {
     setReturnModalRental(rental);
     setReturnForm({
@@ -213,7 +223,10 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
       setReturnModalRental(null);
       await loadData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Terjadi kesalahan saat memproses pengembalian");
+      showToast(
+        err instanceof Error ? err.message : "Terjadi kesalahan saat memproses pengembalian",
+        "error"
+      );
     } finally {
       setProcessingReturn(false);
     }
@@ -222,7 +235,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
   // Fungsi Ekspor Data Laporan ke File CSV (Ide 2)
   function exportRentalsToCSV() {
     if (rentals.length === 0) {
-      alert("Belum ada data transaksi booking untuk diekspor.");
+      showToast("Belum ada data transaksi booking untuk diekspor.", "info");
       return;
     }
 
@@ -806,7 +819,12 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
 
           {/* Modal Inspeksi Pengembalian Gadget (Ide 1) */}
           {returnModalRental && (
-            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Inspeksi pengembalian dan cek denda"
+              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+            >
               <div className="relative w-full max-w-xl max-h-[92vh] bg-white dark:bg-[var(--surface)] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-[var(--line)] animate-modal">
                 <div className="p-4 sm:p-5 border-b border-[var(--line)] bg-[#f8fafc] flex items-center justify-between">
                   <div>
@@ -819,6 +837,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
                   </div>
                   <button
                     type="button"
+                    aria-label="Tutup inspeksi pengembalian"
                     onClick={() => setReturnModalRental(null)}
                     className="h-8 w-8 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-500 hover:text-black transition cursor-pointer"
                   >
@@ -1725,7 +1744,12 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
 
       {/* Modal / Dialog Edit Etalase Sewa */}
       {editingPhone && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit etalase gadget"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in"
+        >
           <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[var(--surface)] p-6 shadow-2xl space-y-4 animate-modal border border-gray-100 dark:border-[var(--line)]">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div>
@@ -1736,6 +1760,7 @@ export function AdminPanel({ initialTab = "rentals" }: { initialTab?: TabType })
               </div>
               <button
                 type="button"
+                aria-label="Tutup edit etalase"
                 onClick={() => setEditingPhone(null)}
                 className="text-gray-400 hover:text-gray-600 text-sm font-bold"
               >

@@ -34,7 +34,7 @@ export const VERIFIED_TESTER_ACCOUNTS: Record<
     avatarUrl:
       "https://api.dicebear.com/7.x/avataaars/svg?seed=RafiErbakti&backgroundColor=1a73e8",
   },
-  "rafi.demo@example.com": {
+  "rafi.pratama@example.com": {
     name: "Rafi",
     phone: "0812-3456-7890",
     address: "Jl. Margonda Raya No. 100, Depok, Jawa Barat",

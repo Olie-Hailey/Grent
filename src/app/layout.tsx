@@ -1,16 +1,55 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { WhatsAppFloating } from "@/components/WhatsAppFloating";
 import { SiteShell } from "@/components/SiteShell";
 import "./globals.css";
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const siteUrl = (
+  process.env.APP_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "https://grent-three.vercel.app"
+).trim();
+
+const siteTitle = "Grent — Rental Gadget (Laptop, Smartphone & Tablet)";
+const siteDescription =
+  "Sewa gadget berkualitas (Laptop, MacBook, iPhone, Tablet) harian, mingguan, dan bulanan dengan mudah, cepat, dan terpercaya.";
+
 export const metadata: Metadata = {
-  title: "Grent — Rental Gadget (Laptop, Smartphone & Tablet)",
-  description: "Sewa gadget berkualitas (Laptop, MacBook, iPhone, Tablet) harian, mingguan, dan bulanan dengan mudah, cepat, dan terpercaya.",
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Grent Gadget Rental",
+    title: siteTitle,
+    description: siteDescription,
+    images: [
+      {
+        url: "/logo.png",
+        width: 256,
+        height: 256,
+        alt: "Grent Gadget Rental",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: siteTitle,
+    description: siteDescription,
   },
 };
 
@@ -20,7 +59,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="h-full antialiased scroll-smooth" suppressHydrationWarning>
+    <html
+      lang="id"
+      className={`${plusJakarta.variable} h-full antialiased scroll-smooth`}
+      suppressHydrationWarning
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -51,9 +94,6 @@ export default function RootLayout({
                       <span className="text-lg font-black tracking-tight text-[var(--ink)]">
                         Grent
                       </span>
-                      <span className="rounded-md bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                        Gadget Rental
-                      </span>
                     </div>
                     <p className="max-w-sm text-xs leading-relaxed text-[var(--muted)]">
                       Layanan sewa laptop, MacBook, iPhone, dan iPad siap pakai untuk kuliah, kerja, event, maupun liburan. Unit terawat dengan proses cepat &amp; transparan.
@@ -77,12 +117,12 @@ export default function RootLayout({
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#promo" className="hover:text-[var(--accent)] transition">
+                        <Link href="/promo" className="hover:text-[var(--accent)] transition">
                           Paket &amp; Promo Hemat
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#cara-sewa" className="hover:text-[var(--accent)] transition">
+                        <Link href="/cara-sewa" className="hover:text-[var(--accent)] transition">
                           Cara Sewa &amp; Syarat
                         </Link>
                       </li>

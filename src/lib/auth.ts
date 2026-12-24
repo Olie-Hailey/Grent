@@ -136,3 +136,61 @@ export async function getCustomerSession(): Promise<CustomerPayload | null> {
   if (!token) return null;
   return verifyCustomerSessionToken(token);
 }
+
+/**
+ * Mengecek apakah kredensial Google OAuth asli sudah tersedia di environment.
+ */
+export function isGoogleOAuthConfigured(): boolean {
+  return Boolean(
+    process.env.GOOGLE_CLIENT_ID?.trim() &&
+      process.env.GOOGLE_CLIENT_SECRET?.trim()
+  );
+}
+
+/**
+ * Mengecek apakah mode akun demo pelanggan diizinkan.
+ */
+export function isDemoLoginEnabled(): boolean {
+  return (
+    process.env.NODE_ENV !== "production" ||
+    process.env.ALLOW_DEMO_LOGIN === "true"
+  );
+}
+
+/**
+ * Menentukan origin aplikasi secara aman di balik reverse proxy (mis. Vercel).
+ */
+export function getAppOrigin(request: Request): string {
+  const configured = (
+    process.env.APP_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  if (configured) {
+    return configured;
+  }
+
+  const forwardedHost = request.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  if (forwardedHost) {
+    const forwardedProto =
+      request.headers
+        .get("x-forwarded-proto")
+        ?.split(",")[0]
+        ?.trim() || "https";
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  return new URL(request.url).origin;
+}
+
+/**
+ * Menghasilkan Redirect URI callback Google OAuth sesuai domain aktif.
+ */
+export function getGoogleRedirectUri(request: Request): string {
+  return `${getAppOrigin(request)}/api/auth/google/callback`;
+}

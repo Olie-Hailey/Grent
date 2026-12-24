@@ -13,7 +13,7 @@ export type GoogleAccount = {
 const DEFAULT_ACCOUNTS: GoogleAccount[] = [
   {
     name: "Rafi",
-    email: "rafi.demo@example.com",
+    email: "rafi.pratama@example.com",
     avatarText: "R",
     avatarBg: "bg-[#494c50]",
   },

@@ -43,7 +43,13 @@ export function ActiveRentalNote() {
     try {
       const saved = localStorage.getItem("grent_active_rental");
       if (saved) {
-        setRental(JSON.parse(saved));
+        const parsed: StoredRental = JSON.parse(saved);
+        if (typeof parsed?.id === "string" && parsed.id.startsWith("DEMO-")) {
+          localStorage.removeItem("grent_active_rental");
+          setRental(null);
+          return;
+        }
+        setRental(parsed);
       } else {
         setRental(null);
       }
@@ -152,28 +158,6 @@ export function ActiveRentalNote() {
     } finally {
       setCheckLoading(false);
     }
-  }
-
-  function handleSetDemoRental() {
-    const today = new Date();
-    const end = new Date(today.getTime() + 4 * 24 * 60 * 60 * 1000); // 4 hari dari sekarang
-
-    const demo: StoredRental = {
-      id: "DEMO-" + Math.random().toString(36).substring(2, 7).toUpperCase(),
-      gadgetModel: "MacBook Pro 14\" M3 Pro",
-      category: "Laptop",
-      storage: "18GB RAM · 512GB SSD",
-      color: "Space Black",
-      startDate: today.toISOString().slice(0, 10),
-      endDate: end.toISOString().slice(0, 10),
-      totalPrice: 1000000,
-      customerName: "Pelanggan Grent",
-      createdAt: today.toISOString(),
-      status: "APPROVED",
-    };
-
-    localStorage.setItem("grent_active_rental", JSON.stringify(demo));
-    setRental(demo);
   }
 
   function handleClearRental() {
@@ -428,15 +412,6 @@ export function ActiveRentalNote() {
               className="px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--line)] bg-white dark:bg-slate-800 text-[var(--muted)] hover:text-[var(--ink)] hover:border-gray-400 dark:hover:border-slate-600 transition cursor-pointer"
             >
               {showCheckInput ? "Tutup" : "Cek ID Booking"}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSetDemoRental}
-              title="Klik untuk mencoba simulasi tampilan saat sedang menyewa"
-              className="px-2.5 py-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-lg transition cursor-pointer"
-            >
-              Simulasi Sewa
             </button>
           </div>
         </div>

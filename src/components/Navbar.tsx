@@ -31,12 +31,7 @@ export async function Navbar() {
               className="h-full w-full object-contain p-0.5"
             />
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="tracking-tight text-xl sm:text-2xl font-black">Grent</span>
-            <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-md">
-              Gadget
-            </span>
-          </div>
+          <span className="tracking-tight text-xl sm:text-2xl font-black">Grent</span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-2.5">

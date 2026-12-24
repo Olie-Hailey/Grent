@@ -9,8 +9,10 @@ function GoogleLoginContent() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/";
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSelectAccount(name: string, email: string, image?: string) {
+    setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/auth/customer/login", {
@@ -19,20 +21,29 @@ function GoogleLoginContent() {
         body: JSON.stringify({ name, email, image }),
       });
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error("Gagal login dengan akun Google");
+        throw new Error(data.error || "Gagal login dengan akun Google");
       }
 
-      router.replace(nextPath.startsWith("/") ? nextPath : "/");
+      router.replace(nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/");
       router.refresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Terjadi kesalahan saat login");
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan saat login");
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#131314] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#131314] flex flex-col items-center justify-center gap-3 p-4">
+      {error && (
+        <div
+          role="alert"
+          className="w-full max-w-[460px] rounded-xl border border-red-400/40 bg-red-950/70 px-4 py-2.5 text-xs font-medium text-red-100"
+        >
+          {error}
+        </div>
+      )}
       <GoogleAccountPicker
         isStandalone={true}
         loading={loading}

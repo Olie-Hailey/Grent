@@ -1,32 +1,6 @@
-export function HowItWorksSection() {
-  const steps = [
-    {
-      num: "1",
-      title: "Pilih Gadget",
-      desc: "Pilih laptop, smartphone, atau tablet yang cocok dengan kebutuhan & spesifikasimu.",
-    },
-    {
-      num: "2",
-      title: "Pilih Paket Durasi",
-      desc: "Tersedia paket Harian, Mingguan (lebih hemat), hingga Bulanan untuk WFH/kantor.",
-    },
-    {
-      num: "3",
-      title: "Isi Form & Syarat",
-      desc: "Lengkapi identitas, siapkan KTP asli sebagai jaminan, dan konfirmasi ke admin.",
-    },
-    {
-      num: "4",
-      title: "Serah Terima Cepat",
-      desc: "Bisa diambil langsung di toko atau gunakan opsi pengiriman antar-jemput ke alamatmu.",
-    },
-    {
-      num: "5",
-      title: "Selesai & Deposit Kembali",
-      desc: "Kembalikan unit tepat waktu, dan deposit jaminan langsung dicairkan kembali 100%.",
-    },
-  ];
+import { RentalStepsSlideshow } from "@/components/RentalStepsSlideshow";
 
+export function HowItWorksSection() {
   const requirements = [
     {
       num: "01",
@@ -51,40 +25,9 @@ export function HowItWorksSection() {
   ];
 
   return (
-    <section className="my-16 space-y-10">
-      {/* Cara Sewa */}
-      <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
-        <div className="mb-10 text-center max-w-xl mx-auto">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Alur Pemesanan
-          </p>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
-            Cara Sewa Gadget di Grent
-          </h2>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            Mudah, cepat, dan transparan — gadget siap digunakan dalam hitungan menit.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {steps.map((step) => (
-            <div
-              key={step.num}
-              className="card-hover relative flex flex-col rounded-2xl border border-[var(--line)] bg-slate-50/60 p-5 hover:bg-white"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--cta)] text-xs font-extrabold text-white mb-3.5 shadow-xs">
-                {step.num}
-              </span>
-              <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)]">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-                {step.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+    <section className="space-y-8">
+      {/* Cara Sewa (Slideshow Interaktif) */}
+      <RentalStepsSlideshow />
 
       {/* Persyaratan Sewa (S&K) */}
       <div className="rounded-3xl border border-slate-800 bg-[#0f172a] p-6 sm:p-10 text-white shadow-xl">

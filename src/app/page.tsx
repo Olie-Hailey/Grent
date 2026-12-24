@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { PhoneCard } from "@/components/PhoneCard";
 import { UseCasesSection } from "@/components/UseCasesSection";
-import { HowItWorksSection } from "@/components/HowItWorksSection";
-import { FaqSection } from "@/components/FaqSection";
 import { StoreLocationSection } from "@/components/StoreLocationSection";
 import { ActiveRentalNote } from "@/components/ActiveRentalNote";
 import { ScrollReveal } from "@/components/ScrollReveal";
@@ -79,9 +77,9 @@ export default async function HomePage() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
                 Layanan Terpercaya
               </span>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)] mt-0.5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)] mt-0.5">
                 Kenapa Memilih Grent?
-              </h3>
+              </h2>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 text-center">
@@ -118,113 +116,7 @@ export default async function HomePage() {
       {/* Note Status Rental Aktif Pelanggan */}
       <ActiveRentalNote />
 
-      {/* 2. Section Promo & Paket Spesial */}
-      <ScrollReveal>
-        <section id="promo" className="scroll-mt-24">
-        <div className="mb-8 text-center max-w-xl mx-auto">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Penawaran Spesial
-          </p>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
-            Promo Sewa Gadget Hemat
-          </h2>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            Pilih paket durasi yang sesuai untuk mendapatkan potongan harga spesial dari Grent.
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="card-hover flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xs">
-            <div>
-              <span className="inline-block bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg mb-3">
-                HEMAT 15%
-              </span>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">
-                Paket Mingguan
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-                Sewa unit minimal 7 hari otomatis mendapatkan potongan 15%. Pilihan pas untuk liburan, liputan, atau seminar seminggu.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[var(--line)]/70">
-              <Link
-                href="/katalog"
-                className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1"
-              >
-                Pilih Unit Mingguan →
-              </Link>
-            </div>
-          </div>
-
-          <div className="card-hover flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xs">
-            <div>
-              <span className="inline-block bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg mb-3">
-                HEMAT S/D 35%
-              </span>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">
-                Paket Bulanan (WFH &amp; Kantor)
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-                Sewa 30 hari ke atas lebih terjangkau. Sudah termasuk garansi unit pengganti gratis jika ada kendala perangkat.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[var(--line)]/70">
-              <Link
-                href="/katalog"
-                className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1"
-              >
-                Pilih Unit Bulanan →
-              </Link>
-            </div>
-          </div>
-
-          <div className="card-hover flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xs">
-            <div>
-              <span className="inline-block bg-amber-50 border border-amber-200/70 text-amber-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg mb-3">
-                GRATIS ONGKIR
-              </span>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">
-                Free Antar-Jemput
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-                Khusus sewa minimal 3 hari untuk area Depok &amp; sekitarnya, unit bisa langsung diantar dan dijemput tanpa biaya kurir.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[var(--line)]/70">
-              <Link
-                href="/katalog"
-                className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1"
-              >
-                Lihat Ketentuan →
-              </Link>
-            </div>
-          </div>
-
-          <div className="card-hover flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xs">
-            <div>
-              <span className="inline-block bg-purple-50 border border-purple-200/70 text-purple-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg mb-3">
-                DISKON KORPORAT
-              </span>
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">
-                Sewa Multi-Unit (Event)
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-                Butuh 5 hingga 50+ laptop/iPad untuk pelatihan kantor atau expo? Dapatkan penawaran invoice dan harga grosir khusus.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[var(--line)]/70">
-              <WhatsAppButton
-                className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                Minta Penawaran WA →
-              </WhatsAppButton>
-            </div>
-          </div>
-        </div>
-        </section>
-      </ScrollReveal>
-
-      {/* 3. Section Kategori Gadget Populer */}
+      {/* 2. Section Kategori Gadget Populer */}
       <ScrollReveal>
         <section>
         <div className="mb-6 flex items-center justify-between">
@@ -361,19 +253,7 @@ export default async function HomePage() {
         <UseCasesSection />
       </ScrollReveal>
 
-      {/* 6. Section Cara Sewa & Syarat (S&K) */}
-      <ScrollReveal>
-        <div id="cara-sewa" className="scroll-mt-24">
-          <HowItWorksSection />
-        </div>
-      </ScrollReveal>
-
-      {/* 7. Section FAQ */}
-      <ScrollReveal>
-        <FaqSection />
-      </ScrollReveal>
-
-      {/* 8. Section Lokasi Toko & Kontak */}
+      {/* 4. Section Lokasi Toko & Kontak */}
       <ScrollReveal>
         <div id="lokasi" className="scroll-mt-24">
           <StoreLocationSection />

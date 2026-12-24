@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useToast } from "@/components/ToastProvider";
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import {
   RentalPackage,
   calculateRentalPrice,
@@ -75,6 +76,8 @@ export function BookingForm({
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
+
+  useEscapeKey(showTermsModal, () => setShowTermsModal(false));
 
   // Result state
   const [bookingResult, setBookingResult] = useState<{
@@ -849,7 +852,12 @@ export function BookingForm({
 
       {/* ================= MODAL S&K & KEBIJAKAN DENDA: LAYOUT 2 KOLOM TANPA SCROLL DI LAPTOP ================= */}
       {showTermsModal && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Syarat, ketentuan, dan kebijakan denda rental"
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
+        >
           <div className="animate-modal relative w-full max-w-5xl max-h-[94vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-slate-800">
             {/* Header Modal Compact */}
             <div className="px-5 py-3.5 border-b border-[var(--line)] bg-[#f8fafc] dark:bg-slate-800/90 flex items-center justify-between shrink-0">
@@ -863,6 +871,7 @@ export function BookingForm({
               </div>
               <button
                 type="button"
+                aria-label="Tutup syarat dan ketentuan"
                 onClick={() => setShowTermsModal(false)}
                 className="h-7 w-7 rounded-full border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-gray-500 dark:text-slate-400 hover:text-black dark:hover:text-white transition"
               >
