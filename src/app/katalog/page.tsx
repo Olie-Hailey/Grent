@@ -36,7 +36,7 @@ export default async function KatalogPage({
     isActive: true,
   };
 
-  if (category === "Lainnya") {
+  if (category === "Lainnya" || category === "Aksesoris") {
     where.category = {
       notIn: ["Laptop", "Smartphone", "Tablet"],
     };
@@ -77,7 +77,7 @@ export default async function KatalogPage({
     : rawGadgets;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
+    <div className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
       {/* Header Bar Rapi 1 Baris dengan Tombol Back di Kiri */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -92,7 +92,7 @@ export default async function KatalogPage({
       </div>
 
       {/* Header Katalog */}
-      <div className="mb-6 rounded-3xl border border-[var(--line)] bg-white/85 dark:bg-[var(--surface)] backdrop-blur-sm p-5 sm:p-6 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+      <div className="mb-5 sm:mb-6 rounded-2xl sm:rounded-3xl border border-[var(--line)] bg-white/85 dark:bg-[var(--surface)] backdrop-blur-sm p-4 sm:p-6 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)] mb-1.5">
             Katalog Lengkap

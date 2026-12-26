@@ -83,6 +83,7 @@ export function UseCasesSection() {
           Butuh sewa banyak unit untuk korporat atau event skala besar?
         </p>
         <WhatsAppButton
+          message="Halo Admin Grent, saya ingin minta penawaran khusus sewa corporate / event banyak unit."
           className="font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
           Minta Penawaran Khusus Corporate →

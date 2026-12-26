@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { PhoneCard, PhoneCardData } from "@/components/PhoneCard";
 import { PhoneImage } from "@/components/PhoneImage";
@@ -47,8 +48,10 @@ export function CatalogGridWithCompare({ gadgets }: { gadgets: PhoneCardData[] }
       </div>
 
       {/* Bilah Mengambang Perbandingan Unit */}
-      {compareItems.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-2xl rounded-2xl border border-[var(--line)] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 shadow-2xl animate-modal flex flex-wrap items-center justify-between gap-2.5">
+      {compareItems.length > 0 &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-2xl rounded-2xl border border-[var(--line)] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 shadow-2xl animate-modal flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="font-bold text-[var(--ink)] mr-1">
               Bandingkan ({compareItems.length}/3):
@@ -87,17 +90,24 @@ export function CatalogGridWithCompare({ gadgets }: { gadgets: PhoneCardData[] }
               Bandingkan ({compareItems.length})
             </button>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Modal Perbandingan Side-by-Side */}
-      {showModal && compareItems.length >= 2 && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Perbandingan spesifikasi dan tarif gadget"
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
-        >
+      {showModal &&
+        compareItems.length >= 2 &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Perbandingan spesifikasi dan tarif gadget"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowModal(false);
+            }}
+            className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+          >
           <div className="animate-modal w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3.5 mb-4">
               <div>
@@ -197,8 +207,9 @@ export function CatalogGridWithCompare({ gadgets }: { gadgets: PhoneCardData[] }
               </table>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

@@ -106,12 +106,23 @@ export async function POST(request: Request, { params }: Params) {
         );
       }
 
-      const updated = await prisma.rental.update({
-        where: { id },
+      const result = await prisma.rental.updateMany({
+        where: { id, status: "PENDING", paymentStatus: "UNPAID" },
         data: {
           paymentStatus: "PAID",
           status: "APPROVED",
         },
+      });
+
+      if (result.count === 0) {
+        return NextResponse.json(
+          { error: "Pesanan sudah diproses, dibatalkan, atau kadaluarsa." },
+          { status: 409 }
+        );
+      }
+
+      const updated = await prisma.rental.findUniqueOrThrow({
+        where: { id },
         include: { gadget: true },
       });
 
@@ -154,18 +165,24 @@ export async function POST(request: Request, { params }: Params) {
       }
 
       const updated = await prisma.$transaction(async (tx) => {
-        const cancelled = await tx.rental.update({
-          where: { id },
+        const result = await tx.rental.updateMany({
+          where: { id, status: "PENDING" },
           data: { status: "CANCELLED" },
-          include: { gadget: true },
         });
+
+        if (result.count === 0) {
+          throw new Error("ALREADY_PROCESSED");
+        }
 
         await tx.gadget.update({
           where: { id: existing.gadgetId },
           data: { stock: { increment: 1 } },
         });
 
-        return cancelled;
+        return tx.rental.findUniqueOrThrow({
+          where: { id },
+          include: { gadget: true },
+        });
       });
 
       return NextResponse.json({
@@ -176,7 +193,13 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     return NextResponse.json({ error: "Aksi tidak dikenali" }, { status: 400 });
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.message === "ALREADY_PROCESSED") {
+      return NextResponse.json(
+        { error: "Pesanan sudah dibatalkan atau tidak lagi berstatus PENDING" },
+        { status: 400 }
+      );
+    }
     return NextResponse.json({ error: "Gagal memproses pembayaran" }, { status: 500 });
   }
 }
@@ -190,40 +213,40 @@ export async function PATCH(request: Request, { params }: Params) {
     const body = await request.json();
     const status = body.status as string | undefined;
     const paymentStatus = body.paymentStatus as string | undefined;
-    const notes = typeof body.notes === "string" ? body.notes : undefined;
+    const notes = typeof body.notes === "string" ? body.notes.slice(0, 500) : undefined;
 
-    const existing = await prisma.rental.findUnique({ where: { id } });
-    if (!existing) {
-      return NextResponse.json({ error: "Rental tidak ditemukan" }, { status: 404 });
-    }
-
-    const dataToUpdate: { status?: RentalStatus; paymentStatus?: string; notes?: string } = {};
-
-    if (notes !== undefined) {
-      dataToUpdate.notes = notes;
-    }
-
-    if (paymentStatus === "PAID") {
-      dataToUpdate.paymentStatus = "PAID";
-      // Otomatis ubah status menjadi APPROVED (Dibayar) jika sebelumnya PENDING
-      if (existing.status === "PENDING") {
-        dataToUpdate.status = "APPROVED";
-      }
-    } else if (paymentStatus === "UNPAID") {
-      dataToUpdate.paymentStatus = "UNPAID";
-    }
-
-    if (status) {
-      if (!allowedStatuses.has(status)) {
-        return NextResponse.json({ error: "Status tidak valid" }, { status: 400 });
-      }
-      dataToUpdate.status = status as RentalStatus;
-      if (status === "APPROVED" || status === "ACTIVE") {
-        dataToUpdate.paymentStatus = "PAID";
-      }
+    if (status && !allowedStatuses.has(status)) {
+      return NextResponse.json({ error: "Status tidak valid" }, { status: 400 });
     }
 
     const rental = await prisma.$transaction(async (tx) => {
+      const existing = await tx.rental.findUnique({ where: { id } });
+      if (!existing) {
+        throw new Error("NOT_FOUND");
+      }
+
+      const dataToUpdate: { status?: RentalStatus; paymentStatus?: string; notes?: string } = {};
+
+      if (notes !== undefined) {
+        dataToUpdate.notes = notes;
+      }
+
+      if (paymentStatus === "PAID") {
+        dataToUpdate.paymentStatus = "PAID";
+        if (existing.status === "PENDING") {
+          dataToUpdate.status = "APPROVED";
+        }
+      } else if (paymentStatus === "UNPAID") {
+        dataToUpdate.paymentStatus = "UNPAID";
+      }
+
+      if (status) {
+        dataToUpdate.status = status as RentalStatus;
+        if (status === "APPROVED" || status === "ACTIVE") {
+          dataToUpdate.paymentStatus = "PAID";
+        }
+      }
+
       const nextStatus = dataToUpdate.status || existing.status;
       const wasReleased = existing.status === "CANCELLED" || existing.status === "COMPLETED";
       const willBeReleased = nextStatus === "CANCELLED" || nextStatus === "COMPLETED";
@@ -241,11 +264,14 @@ export async function PATCH(request: Request, { params }: Params) {
         }
       }
 
-      const updated = await tx.rental.update({
-        where: { id },
+      const updateResult = await tx.rental.updateMany({
+        where: { id, status: existing.status },
         data: dataToUpdate,
-        include: { gadget: true },
       });
+
+      if (updateResult.count === 0) {
+        throw new Error("CONFLICT");
+      }
 
       if (shouldRestock) {
         await tx.gadget.update({
@@ -259,11 +285,23 @@ export async function PATCH(request: Request, { params }: Params) {
         });
       }
 
-      return updated;
+      return tx.rental.findUniqueOrThrow({
+        where: { id },
+        include: { gadget: true },
+      });
     });
 
     return NextResponse.json({ ...rental, phone: rental.gadget });
   } catch (err) {
+    if (err instanceof Error && err.message === "NOT_FOUND") {
+      return NextResponse.json({ error: "Rental tidak ditemukan" }, { status: 404 });
+    }
+    if (err instanceof Error && err.message === "CONFLICT") {
+      return NextResponse.json(
+        { error: "Status pesanan berubah bersamaan oleh proses lain. Muat ulang halaman dan coba lagi." },
+        { status: 409 }
+      );
+    }
     if (err instanceof Error && err.message === "OUT_OF_STOCK") {
       return NextResponse.json(
         { error: "Tidak dapat mengaktifkan kembali pesanan karena stok unit sedang habis." },

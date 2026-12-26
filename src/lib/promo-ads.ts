@@ -9,6 +9,7 @@ export type PromoAdSlide = {
   /** Gambar khusus layar HP (rasio 3:4) */
   mobileImageUrl?: string;
   href?: string;
+  action?: "whatsapp";
 };
 
 /** Interval pergantian banner iklan promo: 1 menit */
@@ -54,5 +55,15 @@ export const PROMO_AD_SLIDES: PromoAdSlide[] = [
     desktopImageUrl: "/promos/16-9/promo-antar-jemput-16x9.jpg",
     mobileImageUrl: "/promos/3-4/promo-antar-jemput-3x4.jpg",
     href: "/cara-sewa",
+  },
+  {
+    id: "ad-promo-korporat",
+    tag: "DISKON KORPORAT",
+    title: "Promo Sewa Multi-Unit (Event)",
+    subtitle:
+      "Butuh 5 hingga 50+ laptop/iPad untuk pelatihan kantor atau expo? Harga grosir & invoice resmi.",
+    desktopImageUrl: "/promos/16-9/promo-korporat-16x9.jpg",
+    mobileImageUrl: "/promos/3-4/promo-korporat-3x4.jpg",
+    action: "whatsapp",
   },
 ];

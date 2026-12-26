@@ -1,12 +1,16 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useToast } from "@/components/ToastProvider";
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { useEscapeKey } from "@/lib/use-escape-key";
+import { getMembershipDiscountPercent } from "@/lib/membership";
+import { evaluatePromoCode } from "@/lib/promo-schedule";
 import {
   RentalPackage,
+  applyExtraDiscounts,
   calculateRentalPrice,
   daysBetween,
   formatIDR,
@@ -29,11 +33,21 @@ type Phone = {
 
 type Props = {
   phone: Phone;
-  initialCustomer?: { name: string; email: string } | null;
+  initialCustomer?: { name: string; email: string; membershipPlan?: string } | null;
   initialProfile?: CustomerProfileData | null;
   isAdmin?: boolean;
   bookedRanges?: Array<{ startDate: string; endDate: string }>;
 };
+
+function addDaysToIso(dateStr: string, addDays: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return dateStr;
+  const dt = new Date(Date.UTC(y, m - 1, d + addDays));
+  const year = dt.getUTCFullYear();
+  const month = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(dt.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 export function BookingForm({
   phone,
@@ -48,9 +62,11 @@ export function BookingForm({
   tomorrowDate.setDate(tomorrowDate.getDate() + 1);
   const tomorrow = toDateInputValue(tomorrowDate);
 
-  const [customerUser, setCustomerUser] = useState<{ name: string; email: string } | null>(
-    initialCustomer ?? null
-  );
+  const [customerUser, setCustomerUser] = useState<{
+    name: string;
+    email: string;
+    membershipPlan?: string;
+  } | null>(initialCustomer ?? null);
   const [customerProfile, setCustomerProfile] = useState<CustomerProfileData | null>(
     initialProfile ?? null
   );
@@ -68,6 +84,7 @@ export function BookingForm({
   const [deliveryMethod, setDeliveryMethod] = useState<"PICKUP" | "DELIVERY">("PICKUP");
   const [deliveryAddress, setDeliveryAddress] = useState(initialProfile?.address || "");
   const [paymentMethod, setPaymentMethod] = useState<"QRIS" | "CASH">("QRIS");
+  const [promoCode, setPromoCode] = useState("");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +107,7 @@ export function BookingForm({
   const [verifyingQris, setVerifyingQris] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth/customer/me")
+    fetch("/api/auth/customer/me", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
         if (data.customer) {
@@ -100,9 +117,9 @@ export function BookingForm({
         }
         if (data.profile) {
           setCustomerProfile(data.profile);
-          setCustomerName((prev) => prev || data.profile.name);
-          setCustomerPhone((prev) => prev || data.profile.phone);
-          setDeliveryAddress((prev) => prev || data.profile.address);
+          setCustomerName((prev) => data.profile.name || prev);
+          setCustomerPhone((prev) => data.profile.phone || prev);
+          setDeliveryAddress((prev) => data.profile.address || prev);
         }
       })
       .catch(() => {});
@@ -123,7 +140,7 @@ export function BookingForm({
       effectivePkg = "MINGGUAN";
     }
 
-    const { total, discountPercent, effectiveDaily } = calculateRentalPrice(
+    const { total: baseTotal, discountPercent, effectiveDaily } = calculateRentalPrice(
       phone.dailyPrice,
       days,
       effectivePkg,
@@ -131,14 +148,43 @@ export function BookingForm({
       phone.monthlyPrice
     );
 
+    const memberDiscountPercent = getMembershipDiscountPercent(
+      customerUser?.membershipPlan
+    );
+    const promoEval = evaluatePromoCode(promoCode, {
+      days,
+      startDate,
+      rentalPackage: effectivePkg,
+    });
+    const { memberDiscountAmount, promoDiscountAmount, finalTotal } =
+      applyExtraDiscounts(
+        baseTotal,
+        memberDiscountPercent,
+        promoEval.valid ? promoEval.discountPercent : 0
+      );
+
     return {
       days,
-      total,
+      baseTotal,
+      total: finalTotal,
       discountPercent,
+      memberDiscountPercent,
+      memberDiscountAmount,
+      promoEval,
+      promoDiscountAmount,
       effectiveDaily,
       package: effectivePkg,
     };
-  }, [startDate, endDate, rentalPackage, phone.dailyPrice, phone.weeklyPrice, phone.monthlyPrice]);
+  }, [
+    startDate,
+    endDate,
+    rentalPackage,
+    promoCode,
+    customerUser?.membershipPlan,
+    phone.dailyPrice,
+    phone.weeklyPrice,
+    phone.monthlyPrice,
+  ]);
 
   // Cek apakah rentang tanggal yang dipilih bertumpuk dengan pesanan aktif lain (Ide 4)
   const overlappingBooking = useMemo(() => {
@@ -163,15 +209,39 @@ export function BookingForm({
     return null;
   }, [startDate, endDate, bookedRanges]);
 
-  // Cek apakah customer sudah menyelesaikan profil wajibnya
+  // Cek apakah customer sudah menyelesaikan profil wajibnya (selaras dengan validasi server)
   const isProfileComplete = Boolean(
     customerProfile?.isCompleted ||
     (customerProfile?.name &&
+      customerProfile.name.trim().length >= 2 &&
       customerProfile?.phone &&
+      customerProfile.phone.trim().length >= 8 &&
+      customerProfile.phone.trim().length <= 20 &&
       customerProfile?.address &&
       customerProfile?.birthInfo &&
       customerProfile?.idCardUrl)
   );
+
+  function handleStartDateChange(nextStart: string) {
+    setStartDate(nextStart);
+    if (nextStart && (!endDate || endDate <= nextStart)) {
+      setEndDate(addDaysToIso(nextStart, 1));
+    }
+  }
+
+  function handlePackageChange(pkg: RentalPackage) {
+    setRentalPackage(pkg);
+    if (!startDate) return;
+    const currentDays =
+      endDate && endDate > startDate
+        ? daysBetween(new Date(startDate), new Date(endDate))
+        : 0;
+    if (pkg === "MINGGUAN" && currentDays < 7) {
+      setEndDate(addDaysToIso(startDate, 7));
+    } else if (pkg === "BULANAN" && currentDays < 30) {
+      setEndDate(addDaysToIso(startDate, 30));
+    }
+  }
 
   // 1. Validasi Awal & Buka Pop-up Syarat, Ketentuan & Denda
   function handleInitiateBooking(e: FormEvent) {
@@ -179,7 +249,7 @@ export function BookingForm({
     setError(null);
 
     if (!customerUser && !isAdmin) {
-      setError("Silakan masuk akun Google terlebih dahulu.");
+      setError("Silakan masuk akun terlebih dahulu.");
       return;
     }
 
@@ -210,6 +280,11 @@ export function BookingForm({
 
     if (deliveryMethod === "DELIVERY" && !deliveryAddress.trim()) {
       setError("Silakan isi alamat lengkap untuk layanan pengantaran.");
+      return;
+    }
+
+    if (promoCode.trim() && !estimate.promoEval.valid) {
+      setError(estimate.promoEval.error || "Kode promo tidak valid.");
       return;
     }
 
@@ -244,6 +319,7 @@ export function BookingForm({
           deliveryMethod,
           deliveryAddress: deliveryMethod === "DELIVERY" ? deliveryAddress.trim() : null,
           paymentMethod,
+          promoCode: promoCode.trim() || undefined,
           notes: notes || undefined,
         }),
       });
@@ -372,9 +448,6 @@ export function BookingForm({
                 <p className="text-[11px] text-[var(--muted)] max-w-xs leading-relaxed">
                   Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (GoPay, OVO, ShopeePay, Dana) lalu scan kode QR di samping.
                 </p>
-                <p className="text-[11px] text-amber-800 dark:text-amber-300 font-semibold pt-0.5">
-                  Masa berlaku QRIS aktif selama 24 jam ke depan.
-                </p>
               </div>
             </div>
 
@@ -482,11 +555,11 @@ export function BookingForm({
           <span className="text-[10px] font-bold uppercase tracking-wider text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full">
             Verifikasi Pelanggan
           </span>
-          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)] mt-2">
-            Wajib Masuk Akun Google untuk Menyewa
-          </h3>
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)] mt-2">
+            Wajib Masuk Akun untuk Menyewa
+          </h2>
           <p className="mt-2 text-xs text-[var(--muted)] max-w-sm mx-auto leading-relaxed">
-            Untuk menjaga keamanan transaksi dan menghindari pemesanan fiktif, pelanggan wajib masuk dengan akun Google terlebih dahulu sebelum melakukan sewa.
+            Untuk menjaga keamanan transaksi dan menghindari pemesanan fiktif, pelanggan wajib masuk dengan akun Google atau akun Member Grent terlebih dahulu sebelum melakukan sewa.
           </p>
         </div>
 
@@ -495,7 +568,7 @@ export function BookingForm({
             href={`/login?next=/rent/${phone.id}`}
             className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-[var(--ink)] px-6 py-3.5 text-xs sm:text-sm font-bold text-white hover:bg-[var(--accent)] shadow-md transition active:scale-[0.99]"
           >
-            <span>Masuk Akun Google untuk Lanjut Booking →</span>
+            <span>Masuk untuk Lanjut Booking →</span>
           </Link>
         </div>
       </div>
@@ -505,7 +578,7 @@ export function BookingForm({
   // ================= GATE 2: WAJIB MELENGKAPI PROFIL (KTP, NAMA, ALAMAT, TTL, NO HP) =================
   if (!isAdmin && !isProfileComplete) {
     return (
-      <div className="border border-amber-300 bg-amber-50/70 p-6 sm:p-8 rounded-2xl shadow-sm text-center space-y-4 animate-in fade-in">
+      <div className="border border-amber-300 bg-amber-50/70 p-4 sm:p-8 rounded-2xl shadow-sm text-center space-y-4 animate-in fade-in">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 shadow-sm border border-amber-200">
           <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -516,57 +589,57 @@ export function BookingForm({
           <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-full">
             Verifikasi Identitas Wajib
           </span>
-          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)] mt-2">
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)] mt-2">
             Lengkapi Profil Anda untuk Melanjutkan Sewa
-          </h3>
+          </h2>
           <p className="mt-2 text-xs text-[var(--muted)] max-w-md mx-auto leading-relaxed">
             Halo <strong>{customerUser?.name}</strong>, sesuai ketentuan resmi rental gadget Grent, setiap pelanggan wajib melengkapi data profil diri dan mengunggah foto e-KTP asli sebelum dapat melakukan pemesanan.
           </p>
         </div>
 
         {/* Checklist kelengkapan data diri */}
-        <div className="rounded-xl border border-amber-200 bg-white p-4 text-xs text-left max-w-md mx-auto space-y-2">
+        <div className="rounded-xl border border-amber-200 bg-white p-3.5 sm:p-4 text-xs text-left max-w-md mx-auto space-y-2">
           <p className="font-bold text-[var(--ink)] text-[11px] uppercase tracking-wider mb-1">
             Status Kelengkapan Data Profil Anda:
           </p>
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
+          <div className="flex justify-between items-center gap-2 py-1 border-b border-gray-100">
             <span className="text-[var(--muted)]">Foto e-KTP Fisik Asli:</span>
             {customerProfile?.idCardUrl ? (
-              <span className="font-bold text-emerald-700">Sudah Diunggah</span>
+              <span className="shrink-0 font-bold text-emerald-700">Sudah Diunggah</span>
             ) : (
-              <span className="font-bold text-red-600">Belum Ada (Wajib)</span>
+              <span className="shrink-0 font-bold text-red-600">Belum Ada (Wajib)</span>
             )}
           </div>
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
+          <div className="flex justify-between items-center gap-2 py-1 border-b border-gray-100">
             <span className="text-[var(--muted)]">Nama Lengkap (Sesuai KTP):</span>
             {customerProfile?.name ? (
-              <span className="font-bold text-emerald-700">Sudah Terisi</span>
+              <span className="shrink-0 font-bold text-emerald-700">Sudah Terisi</span>
             ) : (
-              <span className="font-bold text-red-600">Belum Ada (Wajib)</span>
+              <span className="shrink-0 font-bold text-red-600">Belum Ada (Wajib)</span>
             )}
           </div>
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
+          <div className="flex justify-between items-center gap-2 py-1 border-b border-gray-100">
             <span className="text-[var(--muted)]">Tempat, Tanggal Lahir (TTL):</span>
             {customerProfile?.birthInfo ? (
-              <span className="font-bold text-emerald-700">Sudah Terisi</span>
+              <span className="shrink-0 font-bold text-emerald-700">Sudah Terisi</span>
             ) : (
-              <span className="font-bold text-red-600">Belum Ada (Wajib)</span>
+              <span className="shrink-0 font-bold text-red-600">Belum Ada (Wajib)</span>
             )}
           </div>
-          <div className="flex justify-between items-center py-1 border-b border-gray-100">
+          <div className="flex justify-between items-center gap-2 py-1 border-b border-gray-100">
             <span className="text-[var(--muted)]">Alamat Lengkap Domisili:</span>
             {customerProfile?.address ? (
-              <span className="font-bold text-emerald-700">Sudah Terisi</span>
+              <span className="shrink-0 font-bold text-emerald-700">Sudah Terisi</span>
             ) : (
-              <span className="font-bold text-red-600">Belum Ada (Wajib)</span>
+              <span className="shrink-0 font-bold text-red-600">Belum Ada (Wajib)</span>
             )}
           </div>
-          <div className="flex justify-between items-center py-1">
+          <div className="flex justify-between items-center gap-2 py-1">
             <span className="text-[var(--muted)]">Nomor HP / WhatsApp Aktif:</span>
             {customerProfile?.phone ? (
-              <span className="font-bold text-emerald-700">Sudah Terisi</span>
+              <span className="shrink-0 font-bold text-emerald-700">Sudah Terisi</span>
             ) : (
-              <span className="font-bold text-red-600">Belum Ada (Wajib)</span>
+              <span className="shrink-0 font-bold text-red-600">Belum Ada (Wajib)</span>
             )}
           </div>
         </div>
@@ -603,6 +676,41 @@ export function BookingForm({
           </div>
         </div>
 
+        {/* Input Data Penyewa Manual khusus Admin (walk-in / tanpa sesi customer) */}
+        {isAdmin && !customerUser && (
+          <div className="rounded-xl border border-[var(--line)] bg-slate-50/70 dark:bg-slate-900/50 p-3 space-y-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+              Data Penyewa (Input Manual Admin)
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <input
+                type="text"
+                required
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Nama lengkap penyewa *"
+                className="w-full border border-[var(--line)] bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs rounded-xl outline-none focus:border-[var(--accent)]"
+              />
+              <input
+                type="tel"
+                required
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="No. HP / WhatsApp *"
+                className="w-full border border-[var(--line)] bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs rounded-xl outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+            <input
+              type="email"
+              required
+              value={customerEmail}
+              onChange={(e) => setCustomerEmail(e.target.value)}
+              placeholder="Email penyewa *"
+              className="w-full border border-[var(--line)] bg-white dark:bg-slate-950 px-3 py-2 text-base sm:text-xs rounded-xl outline-none focus:border-[var(--accent)]"
+            />
+          </div>
+        )}
+
         {/* Input Tanggal Sewa + Toggle Kalender Ketersediaan */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
@@ -617,6 +725,9 @@ export function BookingForm({
               {showCalendar ? "Tutup Kalender" : "Lihat Kalender Ketersediaan"}
             </button>
           </div>
+          <p className="text-[10px] text-[var(--muted)]">
+            1 jadwal aktif per tipe unit untuk menghindari bentrok serah terima.
+          </p>
 
           <div className="grid grid-cols-2 gap-2.5 text-xs">
             <div>
@@ -628,8 +739,8 @@ export function BookingForm({
                 required
                 min={today}
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs rounded-xl outline-none focus:border-[var(--accent)] font-semibold"
+                onChange={(e) => handleStartDateChange(e.target.value)}
+                className="w-full border border-[var(--line)] bg-white px-3 py-1.5 text-base sm:text-xs rounded-xl outline-none focus:border-[var(--accent)] font-semibold"
               />
             </div>
 
@@ -640,10 +751,10 @@ export function BookingForm({
               <input
                 type="date"
                 required
-                min={startDate || today}
+                min={startDate ? addDaysToIso(startDate, 1) : tomorrow}
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs rounded-xl outline-none focus:border-[var(--accent)] font-semibold"
+                className="w-full border border-[var(--line)] bg-white px-3 py-1.5 text-base sm:text-xs rounded-xl outline-none focus:border-[var(--accent)] font-semibold"
               />
             </div>
           </div>
@@ -700,7 +811,7 @@ export function BookingForm({
                 <button
                   type="button"
                   key={pkg}
-                  onClick={() => setRentalPackage(pkg)}
+                  onClick={() => handlePackageChange(pkg)}
                   className={`py-2 px-1 text-center rounded-xl border transition ${
                     rentalPackage === pkg
                       ? "border-[var(--cta)] bg-[var(--cta)] text-white font-bold shadow-xs"
@@ -753,7 +864,7 @@ export function BookingForm({
               required
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
-              className="w-full border border-[var(--line)] bg-white px-3 py-2 text-xs rounded-xl outline-none focus:border-[var(--accent)]"
+              className="w-full border border-[var(--line)] bg-white px-3 py-2 text-base sm:text-xs rounded-xl outline-none focus:border-[var(--accent)]"
               placeholder="Alamat lengkap pengantaran beserta nomor rumah & patokan..."
             />
           </div>
@@ -809,12 +920,40 @@ export function BookingForm({
           )}
         </div>
 
+        <div className="space-y-1.5">
+          <label htmlFor="booking-promo" className="block text-[11px] font-bold text-[var(--muted)] uppercase">
+            Kode Promo (opsional)
+          </label>
+          <input
+            id="booking-promo"
+            type="text"
+            value={promoCode}
+            onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+            className="w-full border border-[var(--line)] bg-white dark:bg-slate-900 px-3 py-2 text-base sm:text-xs rounded-xl outline-none focus:border-[var(--accent)] uppercase tracking-wide font-semibold"
+            placeholder="Contoh: WEEKEND10 atau PAYDAYGRENT"
+          />
+          {promoCode.trim() && estimate && (
+            <p
+              className={`text-[11px] font-semibold ${
+                estimate.promoEval.valid
+                  ? "text-emerald-700 dark:text-emerald-400"
+                  : "text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              {estimate.promoEval.valid
+                ? `✓ ${estimate.promoEval.label} diterapkan (-${formatIDR(estimate.promoDiscountAmount)})`
+                : estimate.promoEval.error}
+            </p>
+          )}
+        </div>
+
         <div>
           <input
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full border border-[var(--line)] bg-white px-3 py-2 text-xs rounded-xl outline-none focus:border-[var(--accent)]"
+            maxLength={500}
+            className="w-full border border-[var(--line)] bg-white px-3 py-2 text-base sm:text-xs rounded-xl outline-none focus:border-[var(--accent)]"
             placeholder="Catatan tambahan (opsional): misal request aplikasi atau jam ambil..."
           />
         </div>
@@ -827,6 +966,15 @@ export function BookingForm({
                 {estimate.days} Hari · Paket <strong className="text-emerald-400">{estimate.package}</strong>
                 {estimate.discountPercent > 0 && ` (-${estimate.discountPercent}%)`}
               </p>
+              {(estimate.memberDiscountAmount > 0 || estimate.promoDiscountAmount > 0) && (
+                <p className="text-[10px] text-emerald-300 mt-0.5">
+                  {estimate.memberDiscountAmount > 0 &&
+                    `Diskon Member -${estimate.memberDiscountPercent}% (-${formatIDR(estimate.memberDiscountAmount)})`}
+                  {estimate.memberDiscountAmount > 0 && estimate.promoDiscountAmount > 0 && " · "}
+                  {estimate.promoDiscountAmount > 0 &&
+                    `Promo ${estimate.promoEval.code} (-${formatIDR(estimate.promoDiscountAmount)})`}
+                </p>
+              )}
               <p className="text-lg sm:text-xl font-black text-white">
                 {formatIDR(estimate.total)}{" "}
                 <span className="text-[11px] font-normal text-slate-400">({paymentMethod})</span>
@@ -851,13 +999,20 @@ export function BookingForm({
       </form>
 
       {/* ================= MODAL S&K & KEBIJAKAN DENDA: LAYOUT 2 KOLOM TANPA SCROLL DI LAPTOP ================= */}
-      {showTermsModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Syarat, ketentuan, dan kebijakan denda rental"
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
-        >
+      {showTermsModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Syarat, ketentuan, dan kebijakan denda rental"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !loading) {
+                setShowTermsModal(false);
+              }
+            }}
+            className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
+          >
           <div className="animate-modal relative w-full max-w-5xl max-h-[94vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-slate-800">
             {/* Header Modal Compact */}
             <div className="px-5 py-3.5 border-b border-[var(--line)] bg-[#f8fafc] dark:bg-slate-800/90 flex items-center justify-between shrink-0">
@@ -988,8 +1143,9 @@ export function BookingForm({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

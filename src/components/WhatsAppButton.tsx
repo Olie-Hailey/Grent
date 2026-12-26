@@ -8,6 +8,7 @@ type Props = {
   className?: string;
   title?: string;
   ariaLabel?: string;
+  message?: string;
 };
 
 /**

@@ -18,7 +18,7 @@ export function StoreLocationSection() {
       <div className="grid gap-6 md:grid-cols-3">
         <div className="card-hover rounded-2xl border border-[var(--line)] bg-slate-50/70 p-6 hover:bg-white">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white border border-slate-200/70 text-slate-700 mb-3 shadow-2xs">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </span>
           <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)]">
             Alamat Toko
@@ -40,7 +40,7 @@ export function StoreLocationSection() {
 
         <div className="card-hover rounded-2xl border border-[var(--line)] bg-slate-50/70 p-6 hover:bg-white">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white border border-slate-200/70 text-slate-700 mb-3 shadow-2xs">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </span>
           <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)]">
             Jam Operasional
@@ -58,7 +58,7 @@ export function StoreLocationSection() {
 
         <div className="card-hover rounded-2xl border border-[var(--line)] bg-slate-50/70 p-6 hover:bg-white">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white border border-slate-200/70 text-slate-700 mb-3 shadow-2xs">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
           </span>
           <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)]">
             Customer Care (WhatsApp)
@@ -75,6 +75,7 @@ export function StoreLocationSection() {
           </div>
           <div className="mt-4">
             <WhatsAppButton
+              message="Halo Admin Grent, saya ingin menghubungi Customer Care Grent."
               className="btn-sheen inline-block rounded-xl bg-[var(--cta)] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[var(--accent)] cursor-pointer"
             >
               Hubungi Sekarang →

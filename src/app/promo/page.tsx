@@ -32,7 +32,7 @@ const durationComparisons = [
 
 export default function PromoPage() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-8 animate-fade-up">
+    <div className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-6 sm:space-y-8 animate-fade-up">
       <h1 className="sr-only">Promo dan Paket Sewa Hemat Grent</h1>
 
       {/* Kalender & Jam Jadwal Promo (WIB) */}

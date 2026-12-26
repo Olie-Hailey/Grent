@@ -8,9 +8,9 @@ export function WhatsAppFloating() {
   const { showToast } = useToast();
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end">
       {isOpen && (
-        <div className="mb-3 w-80 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-2xl transition animate-in fade-in slide-in-from-bottom-2">
+        <div className="mb-3 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-2xl transition animate-in fade-in slide-in-from-bottom-2">
           <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
             <div className="flex items-center gap-2.5">
               <span className="flex h-3 w-3 relative">
@@ -53,7 +53,7 @@ export function WhatsAppFloating() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex h-13 w-13 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg transition hover:bg-emerald-700 active:scale-95"
+        className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg transition hover:bg-emerald-700 active:scale-95"
         aria-label="Buka Chat WhatsApp"
       >
         <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24">

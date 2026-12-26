@@ -6,12 +6,14 @@ type Props = {
   alt: string;
   className?: string;
   emojiClassName?: string;
+  priority?: boolean;
 };
 
 export function PhoneImage({
   imageUrl,
   alt,
   className = "h-36",
+  priority = false,
 }: Props) {
   return (
     <div
@@ -19,7 +21,7 @@ export function PhoneImage({
       className={`relative w-full flex items-center justify-center overflow-hidden rounded-xl bg-white dark:bg-slate-100 border border-slate-200/70 dark:border-slate-700 ${className}`}
     >
       {imageUrl ? (
-        imageUrl.startsWith("data:") ? (
+        imageUrl.startsWith("data:") || imageUrl.toLowerCase().endsWith(".svg") ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={imageUrl}
@@ -31,6 +33,8 @@ export function PhoneImage({
             src={imageUrl}
             alt={alt}
             fill
+            priority={priority}
+            loading={priority ? "eager" : undefined}
             className="object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-105"
             sizes="(max-width:768px) 100vw, 33vw"
           />

@@ -12,23 +12,37 @@ export async function GET() {
       return NextResponse.json({ customer: null, profile: null, activeRental: null });
     }
 
-    const [profile, activeRental] = await Promise.all([
-      getCustomerProfileByEmail(customer.email),
+    const normalizedEmail = customer.email.trim().toLowerCase();
+    const [profile, activeRental, memberAccount] = await Promise.all([
+      getCustomerProfileByEmail(normalizedEmail),
       prisma.rental.findFirst({
         where: {
-          customerEmail: customer.email,
+          customerEmail: normalizedEmail,
           status: { in: ["PENDING", "APPROVED", "ACTIVE"] },
         },
         orderBy: { createdAt: "desc" },
         include: { gadget: true },
       }),
+      prisma.memberAccount.findUnique({
+        where: { email: normalizedEmail },
+        select: { membershipPlan: true, status: true },
+      }),
     ]);
+
+    const activeMembershipPlan =
+      memberAccount && memberAccount.status === "ACTIVE"
+        ? memberAccount.membershipPlan
+        : customer.membershipPlan;
 
     const mappedRental = activeRental
       ? { ...activeRental, phone: activeRental.gadget }
       : null;
 
-    return NextResponse.json({ customer, profile, activeRental: mappedRental });
+    return NextResponse.json({
+      customer: { ...customer, membershipPlan: activeMembershipPlan },
+      profile,
+      activeRental: mappedRental,
+    });
   } catch {
     return NextResponse.json({ customer: null, profile: null, activeRental: null }, { status: 500 });
   }

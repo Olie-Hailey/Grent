@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   CUSTOMER_COOKIE,
+  SESSION_COOKIE,
   createCustomerSessionToken,
   getAppOrigin,
   isDemoLoginEnabled,
@@ -45,6 +46,13 @@ export async function GET(request: Request) {
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 24 * 30, // 30 hari
+  });
+  response.cookies.set(SESSION_COOKIE, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
   });
 
   return response;

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { formatIDR } from "@/lib/utils";
 import { useToast } from "@/components/ToastProvider";
+import { formatIDR } from "@/lib/utils";
 
 type RentalWithPhone = {
   id: string;
@@ -36,8 +36,8 @@ type RentalWithPhone = {
 };
 
 export function InvoiceView({ rental }: { rental: RentalWithPhone }) {
-  const [isDownloading, setIsDownloading] = useState(false);
   const { showToast } = useToast();
+  const [isDownloading, setIsDownloading] = useState(false);
   const gadget = rental.gadget || rental.phone || { model: "Gadget", storage: "-", color: "-", category: "Gadget" };
 
   const isPaid =

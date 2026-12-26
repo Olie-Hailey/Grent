@@ -288,3 +288,157 @@ export function getPromoTimeStatus(
 
   return { status: "ENDED", label: "Selesai" };
 }
+
+export type PromoEvaluation = {
+  valid: boolean;
+  code: string;
+  discountPercent: number;
+  label: string;
+  error?: string;
+};
+
+const SPECIAL_CODE_TO_MMDD = new Map(
+  Object.entries(SPECIAL_FIXED_DATES).map(([mmdd, item]) => [item.code, mmdd])
+);
+
+function rangeIncludesWeekend(startDate: string, days: number): boolean {
+  const [y, m, d] = startDate.split("-").map(Number);
+  if (!y || !m || !d) return false;
+  const span = Math.max(1, Math.min(days, 14));
+  for (let i = 0; i < span; i++) {
+    const dow = new Date(Date.UTC(y, m - 1, d + i, 12, 0, 0)).getUTCDay();
+    if (dow === 0 || dow === 5 || dow === 6) return true;
+  }
+  return false;
+}
+
+/**
+ * Memvalidasi kode promo Grent dan mengembalikan persentase diskon yang berlaku.
+ */
+export function evaluatePromoCode(
+  rawCode: string,
+  context: { days: number; startDate: string; rentalPackage: string }
+): PromoEvaluation {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) {
+    return { valid: true, code: "", discountPercent: 0, label: "" };
+  }
+
+  const nowWib = getWibNow();
+  const todayMmdd = `${pad2(nowWib.month)}-${pad2(nowWib.day)}`;
+  const startMmdd = context.startDate.slice(5, 10);
+  const todayDow = new Date(
+    Date.UTC(nowWib.year, nowWib.month - 1, nowWib.day, 12, 0, 0)
+  ).getUTCDay();
+
+  if (code === "WEEKEND10") {
+    const hasWeekend = rangeIncludesWeekend(context.startDate, context.days);
+    if (context.days < 2 || !hasWeekend) {
+      return {
+        valid: false,
+        code,
+        discountPercent: 0,
+        label: "Weekend Deal",
+        error: "Kode WEEKEND10 berlaku untuk minimal 2 hari pada akhir pekan (Jum–Min).",
+      };
+    }
+    return {
+      valid: true,
+      code,
+      discountPercent: 10,
+      label: "Weekend Deal (-10%)",
+    };
+  }
+
+  if (code === "PAYDAYGRENT") {
+    const isLongPackage =
+      context.days >= 7 ||
+      context.rentalPackage === "MINGGUAN" ||
+      context.rentalPackage === "BULANAN";
+    if (!isLongPackage) {
+      return {
+        valid: false,
+        code,
+        discountPercent: 0,
+        label: "Payday Promo",
+        error: "Kode PAYDAYGRENT berlaku khusus untuk paket mingguan atau bulanan (7+ hari).",
+      };
+    }
+    return {
+      valid: true,
+      code,
+      discountPercent: 10,
+      label: "Payday Promo (-10%)",
+    };
+  }
+
+  if (code === "SIANGHEMAT") {
+    const isFlashWindow =
+      (todayDow === 3 || todayDow === 4) &&
+      nowWib.minutesOfDay >= 12 * 60 &&
+      nowWib.minutesOfDay < 15 * 60;
+    if (!isFlashWindow) {
+      return {
+        valid: false,
+        code,
+        discountPercent: 0,
+        label: "Flash Hour Siang",
+        error: "Kode SIANGHEMAT hanya berlaku Rabu & Kamis pukul 12:00–15:00 WIB.",
+      };
+    }
+    return {
+      valid: true,
+      code,
+      discountPercent: 5,
+      label: "Flash Hour Siang (-5%)",
+    };
+  }
+
+  const specialMmdd = SPECIAL_CODE_TO_MMDD.get(code);
+  if (specialMmdd) {
+    if (todayMmdd !== specialMmdd && startMmdd !== specialMmdd) {
+      return {
+        valid: false,
+        code,
+        discountPercent: 0,
+        label: `Promo ${code}`,
+        error: `Kode ${code} hanya berlaku pada tanggal promo spesial terkait.`,
+      };
+    }
+    return {
+      valid: true,
+      code,
+      discountPercent: 10,
+      label: `Promo ${code} (-10%)`,
+    };
+  }
+
+  const twinMatch = code.match(/^GRENT([1-9]|1[0-2])\1$/);
+  if (twinMatch) {
+    const num = Number(twinMatch[1]);
+    const twinMmdd = `${pad2(num)}-${pad2(num)}`;
+    if (todayMmdd !== twinMmdd && startMmdd !== twinMmdd) {
+      return {
+        valid: false,
+        code,
+        discountPercent: 0,
+        label: `Promo ${code}`,
+        error: `Kode ${code} hanya berlaku pada tanggal kembar ${num}.${num}.`,
+      };
+    }
+    return {
+      valid: true,
+      code,
+      discountPercent: 10,
+      label: `Promo ${code} (-10%)`,
+    };
+  }
+
+  return {
+    valid: false,
+    code,
+    discountPercent: 0,
+    label: "",
+    error: "Kode promo tidak dikenali atau belum memenuhi syarat.",
+  };
+}

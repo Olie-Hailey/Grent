@@ -61,6 +61,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      data-scroll-behavior="smooth"
       className={`${plusJakarta.variable} h-full antialiased scroll-smooth`}
       suppressHydrationWarning
     >

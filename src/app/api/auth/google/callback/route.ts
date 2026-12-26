@@ -3,12 +3,14 @@ import { cookies } from "next/headers";
 import {
   CUSTOMER_COOKIE,
   OAUTH_STATE_COOKIE,
+  SESSION_COOKIE,
   createCustomerSessionToken,
   getAdminCredentials,
   getAppOrigin,
   getGoogleRedirectUri,
   isGoogleOAuthConfigured,
 } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import {
   getCustomerProfileByEmail,
   upsertCustomerProfile,
@@ -141,8 +143,19 @@ export async function GET(request: Request) {
 
     // 3. Sinkronkan profil dasar ke database tanpa menimpa data KTP/profil user
     let existing = null;
+    let activeMembershipPlan: string | undefined;
     try {
-      existing = await getCustomerProfileByEmail(cleanEmail);
+      const [profileResult, memberAccount] = await Promise.all([
+        getCustomerProfileByEmail(cleanEmail),
+        prisma.memberAccount.findUnique({
+          where: { email: cleanEmail },
+          select: { membershipPlan: true, status: true },
+        }),
+      ]);
+      existing = profileResult;
+      if (memberAccount && memberAccount.status === "ACTIVE") {
+        activeMembershipPlan = memberAccount.membershipPlan;
+      }
       if (!existing) {
         existing = await upsertCustomerProfile({
           email: cleanEmail,
@@ -166,6 +179,7 @@ export async function GET(request: Request) {
       name: existing?.name || googleName,
       email: cleanEmail,
       image: existing?.avatarUrl || googlePicture || undefined,
+      membershipPlan: activeMembershipPlan,
     });
 
     const response = NextResponse.redirect(new URL(nextUrl, origin));
@@ -176,6 +190,13 @@ export async function GET(request: Request) {
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 30, // 30 hari
+    });
+    response.cookies.set(SESSION_COOKIE, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 0,
     });
 
     return response;

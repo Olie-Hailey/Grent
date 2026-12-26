@@ -13,7 +13,40 @@ export function daysBetween(start: Date, end: Date): number {
 }
 
 export function toDateInputValue(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/**
+ * Menghitung potongan tambahan dari diskon member langganan dan kode promo.
+ */
+export function applyExtraDiscounts(
+  baseTotal: number,
+  memberDiscountPercent = 0,
+  promoDiscountPercent = 0
+): {
+  memberDiscountAmount: number;
+  promoDiscountAmount: number;
+  finalTotal: number;
+} {
+  const safeBase = Math.max(0, Math.round(baseTotal));
+  const memberRate = Math.max(0, Math.min(50, memberDiscountPercent));
+  const promoRate = Math.max(0, Math.min(50, promoDiscountPercent));
+
+  const memberDiscountAmount = Math.round((safeBase * memberRate) / 100);
+  const afterMember = Math.max(0, safeBase - memberDiscountAmount);
+  const promoDiscountAmount = Math.round((afterMember * promoRate) / 100);
+  const finalTotal = Math.max(0, afterMember - promoDiscountAmount);
+
+  return {
+    memberDiscountAmount,
+    promoDiscountAmount,
+    finalTotal,
+  };
 }
 
 export type RentalPackage = "HARIAN" | "MINGGUAN" | "BULANAN";
@@ -71,6 +104,23 @@ export function calculateRentalPrice(
 }
 
 export const WHATSAPP_NUMBER = "62895622996629"; // Nomor CS Grent
+
+export function buildWhatsAppUrl(message: string): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * Menghasilkan 2 huruf inisial nama yang konsisten untuk avatar.
+ */
+export function getNameInitials(name?: string | null, fallback = "GR"): string {
+  const words = (name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return fallback;
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
 
 export function buildWhatsAppBookingMessage(params: {
   bookingId?: string;

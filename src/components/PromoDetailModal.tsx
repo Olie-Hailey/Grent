@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useToast } from "@/components/ToastProvider";
 import { useEscapeKey } from "@/lib/use-escape-key";
 import {
@@ -33,7 +34,7 @@ export function PromoDetailModal({ promo, dateStr, now, onClose }: Props) {
   const { showToast } = useToast();
   useEscapeKey(Boolean(promo), onClose);
 
-  if (!promo) return null;
+  if (!promo || typeof document === "undefined") return null;
 
   const statusInfo = getPromoTimeStatus(dateStr, promo, now);
 
@@ -46,11 +47,14 @@ export function PromoDetailModal({ promo, dateStr, now, onClose }: Props) {
     }
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Detail dan syarat ketentuan promo"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
     >
       <div className="animate-modal w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6 shadow-2xl space-y-4">
@@ -152,6 +156,7 @@ export function PromoDetailModal({ promo, dateStr, now, onClose }: Props) {
           </Link>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -21,9 +21,9 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-10 animate-fade-up">
+    <div className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-8 sm:space-y-10 animate-fade-up">
       {/* 1. Hero Section */}
-      <section className="rounded-3xl border border-[var(--line)] bg-white/85 backdrop-blur-sm p-6 sm:p-8 lg:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
+      <section className="rounded-2xl sm:rounded-3xl border border-[var(--line)] bg-white/85 backdrop-blur-sm p-4 sm:p-8 lg:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-1 text-xs font-semibold text-emerald-900 mb-3.5">
@@ -39,16 +39,17 @@ export default async function HomePage() {
               Butuh laptop untuk kerja, iPhone untuk liburan, atau tablet untuk presentasi? Grent menyediakan unit terawat dan siap pakai dengan tarif harian, mingguan, maupun bulanan.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3.5">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href="/katalog"
-                className="btn-sheen group inline-flex items-center gap-1.5 rounded-xl bg-[var(--cta)] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--accent)]"
+                className="btn-sheen group inline-flex w-full sm:w-auto justify-center items-center gap-1.5 rounded-xl bg-[var(--cta)] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--accent)]"
               >
                 <span>Buka Katalog Gadget</span>
                 <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
               </Link>
               <WhatsAppButton
-                className="btn-tactile rounded-xl border border-[var(--line)] bg-white px-5 py-3 text-sm font-bold text-[var(--ink)] shadow-2xs hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+                message="Halo Admin Grent, saya ingin konsultasi sewa gadget."
+                className="btn-tactile w-full sm:w-auto text-center justify-center rounded-xl border border-[var(--line)] bg-white px-5 py-3 text-sm font-bold text-[var(--ink)] shadow-2xs hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
               >
                 Chat CS WhatsApp
               </WhatsAppButton>
@@ -119,7 +120,7 @@ export default async function HomePage() {
       {/* 2. Section Kategori Gadget Populer */}
       <ScrollReveal>
         <section>
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
               Pilihan Perangkat
@@ -195,7 +196,7 @@ export default async function HomePage() {
           </Link>
 
           <Link
-            href="/katalog?category=Aksesoris"
+            href="/katalog"
             className="card-hover group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xs"
           >
             <span className="text-[11px] font-bold tracking-wider uppercase text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-lg mb-3 inline-block">
@@ -208,7 +209,7 @@ export default async function HomePage() {
               Charger Fast Charging, Mouse, Dongle HDMI, Case
             </p>
             <p className="mt-4 text-xs font-bold text-[var(--accent)] inline-flex items-center gap-1">
-              <span>Pelengkap Kebutuhan Sewa</span>
+              <span>Tersedia Bersama Unit Utama</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </p>
           </Link>

@@ -25,7 +25,7 @@ export default async function PesananSayaPage() {
   await expireOverdueRentals();
 
   const rentals = await prisma.rental.findMany({
-    where: { customerEmail: customer.email },
+    where: { customerEmail: customer.email.trim().toLowerCase() },
     include: { gadget: true },
     orderBy: { createdAt: "desc" },
   });
@@ -35,9 +35,9 @@ export default async function PesananSayaPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
+    <div className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-[var(--line)] bg-white/85 backdrop-blur-sm p-6 shadow-[0_4px_20px_rgba(15,23,42,0.03)] mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl sm:rounded-3xl border border-[var(--line)] bg-white/85 backdrop-blur-sm p-4 sm:p-6 shadow-[0_4px_20px_rgba(15,23,42,0.03)] mb-5 sm:mb-6">
         <div>
           <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--ink)]">
             Pesanan &amp; Riwayat Sewa Saya
@@ -47,7 +47,7 @@ export default async function PesananSayaPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/katalog"
             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
@@ -128,7 +128,7 @@ export default async function PesananSayaPage() {
               <div
                 key={rental.id}
                 style={{ animationDelay: `${Math.min(idx, 6) * 60}ms` }}
-                className="bg-white dark:bg-slate-900 border border-[var(--line)] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition animate-card-stagger space-y-4"
+                className="bg-white dark:bg-slate-900 border border-[var(--line)] rounded-2xl p-4 sm:p-6 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition animate-card-stagger space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[var(--line)]/70">
                   <div className="flex items-center gap-3.5">
@@ -140,7 +140,7 @@ export default async function PesananSayaPage() {
                       />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
                           {rental.gadget.category || "Gadget"}
                         </span>
@@ -170,7 +170,12 @@ export default async function PesananSayaPage() {
                             : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
                         }`}
                       >
-                        {rental.paymentMethod || "CASH"} — {rental.paymentStatus === "PAID" ? "Lunas" : "Belum Bayar di Kasir"}
+                        {rental.paymentMethod || "CASH"} —{" "}
+                        {rental.paymentStatus === "PAID"
+                          ? "Lunas"
+                          : rental.paymentMethod === "QRIS"
+                          ? "Menunggu Pembayaran QRIS"
+                          : "Belum Bayar di Kasir"}
                       </span>
                     </div>
                   </div>

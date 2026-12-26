@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AdminProfileData } from "@/lib/admin-profile";
+import { getNameInitials } from "@/lib/utils";
 
 export function AdminMenu({ admin }: { admin: AdminProfileData | null }) {
   const router = useRouter();
@@ -34,20 +35,15 @@ export function AdminMenu({ admin }: { admin: AdminProfileData | null }) {
   }
 
   const name = admin?.name || "Staff Admin";
-  const initials = name
-    .split(" ")
-    .map((w) => w[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase() || "AD";
+  const initials = getNameInitials(name, "AD");
 
   return (
     <div className="relative" ref={menuRef}>
       <button
         type="button"
         onClick={() => setDropdownOpen(!dropdownOpen)}
-        className="flex items-center gap-2 rounded-full border border-gray-800 bg-[var(--cta)] p-1 pr-2.5 text-xs font-semibold text-white shadow-xs hover:opacity-90 transition cursor-pointer"
+        aria-label="Menu akun admin"
+        className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-gray-800 bg-[var(--cta)] p-1 pr-1.5 sm:pr-2.5 text-xs font-semibold text-white shadow-xs hover:opacity-90 transition cursor-pointer"
       >
         {admin?.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -61,7 +57,7 @@ export function AdminMenu({ admin }: { admin: AdminProfileData | null }) {
             {initials}
           </span>
         )}
-        <span className="max-w-[90px] truncate text-xs font-bold sm:max-w-[120px]">
+        <span className="hidden sm:inline max-w-[120px] truncate text-xs font-bold">
           {name.split(" ")[0]}
         </span>
         <span className="hidden sm:inline-block text-[9px] uppercase font-bold tracking-wider bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30">
@@ -80,7 +76,7 @@ export function AdminMenu({ admin }: { admin: AdminProfileData | null }) {
       </button>
 
       {dropdownOpen && (
-        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--line)] bg-white dark:bg-slate-900 dark:border-slate-800 p-2 shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-xl border border-[var(--line)] bg-white dark:bg-slate-900 dark:border-slate-800 p-2 shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="px-3 py-2 border-b border-gray-100 dark:border-slate-800">
             <p className="text-xs font-bold text-[var(--ink)] truncate">{name}</p>
             <p className="text-[11px] text-[var(--muted)] truncate">{admin?.email || "admin@staffadmin.id"}</p>

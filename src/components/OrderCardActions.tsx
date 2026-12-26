@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ToastProvider";
@@ -50,6 +51,19 @@ export function OrderCardActions({
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || "Gagal membatalkan pesanan");
+      }
+
+      try {
+        const saved = localStorage.getItem("grent_active_rental");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.id === rentalId) {
+            localStorage.removeItem("grent_active_rental");
+            window.dispatchEvent(new Event("grent_rental_updated"));
+          }
+        }
+      } catch {
+        // abaikan error localStorage
       }
 
       showToast(`Pesanan ${rentalModel} berhasil dibatalkan`, "success");
@@ -111,13 +125,20 @@ export function OrderCardActions({
       </div>
 
       {/* Modal Konfirmasi Batal Pesanan */}
-      {showCancelModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Konfirmasi pembatalan pesanan"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4"
-        >
+      {showCancelModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Konfirmasi pembatalan pesanan"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !cancelling) {
+                setShowCancelModal(false);
+              }
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4"
+          >
           <div className="animate-modal w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold">
@@ -155,8 +176,9 @@ export function OrderCardActions({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

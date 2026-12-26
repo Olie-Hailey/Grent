@@ -136,7 +136,7 @@ export function PromoCalendarWidget() {
   }
 
   return (
-    <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-8 shadow-[0_4px_24px_rgba(15,23,42,0.03)] space-y-6">
+    <section className="rounded-2xl sm:rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-8 shadow-[0_4px_24px_rgba(15,23,42,0.03)] space-y-5 sm:space-y-6">
       {/* Banner Jam WIB Live */}
       <div className="flex flex-col gap-4 rounded-2xl border border-emerald-200/70 dark:border-emerald-900/60 bg-gradient-to-r from-emerald-50/80 via-white to-slate-50 dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-900 p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
@@ -180,7 +180,7 @@ export function PromoCalendarWidget() {
 
       {/* Grid Kalender & Detail Promo */}
       <div className="grid gap-5 md:grid-cols-[1.05fr_0.95fr] md:items-start">
-        <div className="rounded-2xl border border-[var(--line)] bg-white dark:bg-slate-900/50 p-4 sm:p-5 space-y-4">
+        <div className="rounded-2xl border border-[var(--line)] bg-white dark:bg-slate-900/50 p-3.5 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
@@ -216,7 +216,7 @@ export function PromoCalendarWidget() {
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {cells.map((cell, idx) => {
               if (!cell) return <div key={`empty-${idx}`} />;
               const dayPromos = getPromosForDate(cell.dateStr);
@@ -249,7 +249,7 @@ export function PromoCalendarWidget() {
                     onFocus={() => hasPromo && setHoveredDate(cell.dateStr)}
                     onBlur={() => setHoveredDate(null)}
                     onClick={() => setSelectedDate(cell.dateStr)}
-                    className={`flex h-10 w-full items-center justify-center rounded-xl border text-xs font-bold transition cursor-pointer ${
+                    className={`flex h-9 sm:h-10 w-full items-center justify-center rounded-xl border text-xs font-bold transition cursor-pointer ${
                       isSelected
                         ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
                         : hasPromo
@@ -267,7 +267,7 @@ export function PromoCalendarWidget() {
                   {isHovered && (
                     <div
                       role="tooltip"
-                      className={`pointer-events-none absolute z-30 w-max max-w-[210px] rounded-xl border border-slate-700 bg-slate-900/95 px-3 py-2 text-left text-white shadow-xl backdrop-blur-sm ${bubbleVertical} ${bubbleHorizontal}`}
+                      className={`pointer-events-none absolute z-30 w-max max-w-[min(210px,calc(100vw-3rem))] rounded-xl border border-slate-700 bg-slate-900/95 px-3 py-2 text-left text-white shadow-xl backdrop-blur-sm ${bubbleVertical} ${bubbleHorizontal}`}
                     >
                       <div className="space-y-1.5">
                         {dayPromos.slice(0, 2).map((p) => (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import {
   PROMO_AD_INTERVAL_MS,
   PROMO_AD_SLIDES,
@@ -78,7 +79,14 @@ export function PromoAdBanner({
       className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-6 shadow-[0_4px_24px_rgba(15,23,42,0.03)] space-y-3.5"
     >
       <div className="relative">
-        {current.href && hasImage ? (
+        {current.action === "whatsapp" && hasImage ? (
+          <WhatsAppButton
+            className="block w-full text-left cursor-pointer"
+            ariaLabel={current.title}
+          >
+            {content}
+          </WhatsAppButton>
+        ) : current.href && hasImage ? (
           <Link href={current.href} className="block">
             {content}
           </Link>

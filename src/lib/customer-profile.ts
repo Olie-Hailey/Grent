@@ -66,9 +66,11 @@ function mapCustomerProfile(record: {
   createdAt: Date;
   updatedAt: Date;
 }): CustomerProfileData {
+  const cleanPhone = (record.phone || "").trim();
   const isFullyFilled = Boolean(
-    record.name?.trim() &&
-      record.phone?.trim() &&
+    record.name?.trim().length >= 2 &&
+      cleanPhone.length >= 8 &&
+      cleanPhone.length <= 20 &&
       record.address?.trim() &&
       record.birthInfo?.trim() &&
       record.idCardUrl?.trim()
@@ -158,11 +160,12 @@ export async function upsertCustomerProfile({
   const finalIdCardUrl = (idCardUrl ?? existing?.idCardUrl ?? "").trim();
   const finalAvatarUrl = (avatarUrl ?? existing?.avatarUrl ?? "").trim();
 
-  // Wajib isi: Foto KTP, Nama, Alamat, TTL, Email, dan nomor telepon
+  // Wajib isi: Foto KTP, Nama (>=2), Alamat, TTL, Email, dan nomor telepon (8–20 karakter)
   const isCompleted = Boolean(
-    finalName &&
+    finalName.length >= 2 &&
       cleanEmail &&
-      finalPhone &&
+      finalPhone.length >= 8 &&
+      finalPhone.length <= 20 &&
       finalAddress &&
       finalBirthInfo &&
       finalIdCardUrl

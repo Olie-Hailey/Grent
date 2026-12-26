@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useToast } from "@/components/ToastProvider";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 const faqs = [
   {
@@ -36,7 +36,6 @@ const faqs = [
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const { showToast } = useToast();
 
   function toggle(idx: number) {
     setOpenIndex(openIndex === idx ? null : idx);
@@ -104,13 +103,11 @@ export function FaqSection() {
 
       <div className="mt-8 text-center text-sm text-[var(--muted)]">
         Masih punya pertanyaan lain?{" "}
-        <button
-          type="button"
-          onClick={() => showToast("Maaf ya lagi diperbaiki link nya", "info")}
+        <WhatsAppButton
           className="font-bold text-[var(--accent)] hover:underline cursor-pointer"
         >
           Tanya langsung ke CS WhatsApp →
-        </button>
+        </WhatsAppButton>
       </div>
     </section>
   );

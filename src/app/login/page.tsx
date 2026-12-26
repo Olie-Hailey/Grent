@@ -19,7 +19,7 @@ export default async function LoginPage() {
   const googleOAuthConfigured = isGoogleOAuthConfigured();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 animate-fade-up">
+    <div className="mx-auto max-w-6xl px-3.5 py-6 sm:px-6 sm:py-12 animate-fade-up">
       <Suspense fallback={<p className="text-center text-[var(--muted)]">Memuat form login...</p>}>
         <LoginForm googleOAuthConfigured={googleOAuthConfigured} />
       </Suspense>

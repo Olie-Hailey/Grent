@@ -45,7 +45,7 @@ export function SiteShell({
         </a>
         <ScrollProgressBar />
         {navbar}
-        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full overflow-x-clip pb-20 sm:pb-0 outline-none">
           {children}
         </main>
         {footer}

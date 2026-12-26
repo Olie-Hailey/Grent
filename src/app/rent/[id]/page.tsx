@@ -23,6 +23,16 @@ function getBoxInclusions(category?: string | null): string[] {
   return ["Unit Smartphone", "Kabel Data Original", "Adapter Fast-Charge", "Case Pelindung"];
 }
 
+function getSecurityBadge(model: string, category?: string | null): string {
+  if (/iphone|ipad|macbook|apple/i.test(model)) {
+    return "Bebas iCloud / MDM";
+  }
+  if ((category || "").toLowerCase().includes("laptop")) {
+    return "OS Original & Bebas Lock";
+  }
+  return "Bebas Akun Google / FRP";
+}
+
 export default async function RentPage({ params }: Props) {
   const { id } = await params;
   await expireOverdueRentals();
@@ -49,7 +59,20 @@ export default async function RentPage({ params }: Props) {
     notFound();
   }
 
-  const profile = customer ? await getCustomerProfileByEmail(customer.email) : null;
+  const [profile, memberAccount] = customer
+    ? await Promise.all([
+        getCustomerProfileByEmail(customer.email),
+        prisma.memberAccount.findUnique({
+          where: { email: customer.email.trim().toLowerCase() },
+          select: { membershipPlan: true, status: true },
+        }),
+      ])
+    : [null, null];
+
+  const activeMembershipPlan =
+    customer && memberAccount && memberAccount.status === "ACTIVE"
+      ? memberAccount.membershipPlan
+      : customer?.membershipPlan;
 
   const bookedRanges = activeBookings.map((b) => ({
     startDate: b.startDate.toISOString().slice(0, 10),
@@ -62,7 +85,7 @@ export default async function RentPage({ params }: Props) {
     phone.monthlyPrice || Math.round(phone.dailyPrice * 30 * 0.65);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
+    <div className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 animate-fade-up">
       {/* Header Bar Rapi 1 Baris */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -84,6 +107,7 @@ export default async function RentPage({ params }: Props) {
               imageUrl={phone.imageUrl}
               alt={phone.model}
               className="h-36 sm:h-40"
+              priority
             />
           </div>
 
@@ -114,18 +138,18 @@ export default async function RentPage({ params }: Props) {
             <p className="font-bold text-[var(--ink)] uppercase tracking-wider text-[10px] mb-2">
               Pilihan Tarif Sewa Fleksibel:
             </p>
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-lg bg-white border border-slate-200/80 p-2 text-center">
-                <span className="text-[10px] text-[var(--muted)] block">Harian</span>
-                <strong className="text-xs sm:text-sm text-[var(--ink)]">{formatIDR(phone.dailyPrice)}</strong>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2">
+              <div className="rounded-lg bg-white border border-slate-200/80 px-3 py-2 sm:p-2 flex items-center justify-between sm:block sm:text-center min-w-0">
+                <span className="text-[11px] sm:text-[10px] text-[var(--muted)] sm:block">Harian</span>
+                <strong className="text-xs sm:text-sm text-[var(--ink)] whitespace-nowrap">{formatIDR(phone.dailyPrice)}</strong>
               </div>
-              <div className="rounded-lg bg-emerald-50/70 border border-emerald-200/80 p-2 text-center text-emerald-800">
-                <span className="text-[10px] block">Mingguan (-15%)</span>
-                <strong className="text-xs sm:text-sm">{formatIDR(weeklyRate)}</strong>
+              <div className="rounded-lg bg-emerald-50/70 border border-emerald-200/80 px-3 py-2 sm:p-2 flex items-center justify-between sm:block sm:text-center text-emerald-800 min-w-0">
+                <span className="text-[11px] sm:text-[10px] sm:block">Mingguan (-15%)</span>
+                <strong className="text-xs sm:text-sm whitespace-nowrap">{formatIDR(weeklyRate)}</strong>
               </div>
-              <div className="rounded-lg bg-indigo-50/70 border border-indigo-200/80 p-2 text-center text-indigo-800">
-                <span className="text-[10px] block">Bulanan (-35%)</span>
-                <strong className="text-xs sm:text-sm">{formatIDR(monthlyRate)}</strong>
+              <div className="rounded-lg bg-indigo-50/70 border border-indigo-200/80 px-3 py-2 sm:p-2 flex items-center justify-between sm:block sm:text-center text-indigo-800 min-w-0">
+                <span className="text-[11px] sm:text-[10px] sm:block">Bulanan (-35%)</span>
+                <strong className="text-xs sm:text-sm whitespace-nowrap">{formatIDR(monthlyRate)}</strong>
               </div>
             </div>
           </div>
@@ -142,7 +166,7 @@ export default async function RentPage({ params }: Props) {
                   Battery Health &ge; 90%
                 </span>
                 <span className="rounded-md bg-slate-100 dark:bg-slate-800 border border-[var(--line)] px-2 py-0.5 font-semibold text-[var(--ink)]">
-                  Bebas iCloud / MDM
+                  {getSecurityBadge(phone.model, phone.category)}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -173,7 +197,11 @@ export default async function RentPage({ params }: Props) {
         <section>
           <BookingForm
             phone={phone}
-            initialCustomer={customer}
+            initialCustomer={
+              customer
+                ? { ...customer, membershipPlan: activeMembershipPlan }
+                : null
+            }
             initialProfile={profile}
             isAdmin={Boolean(session)}
             bookedRanges={bookedRanges}

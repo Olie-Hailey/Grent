@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BannerSkeleton } from "@/components/Skeletons";
-import { formatIDR } from "@/lib/utils";
 import { useToast } from "@/components/ToastProvider";
+import { formatIDR } from "@/lib/utils";
 
 export type StoredRental = {
   id: string;
@@ -24,6 +24,7 @@ export function ActiveRentalNote() {
   const { showToast } = useToast();
   const [rental, setRental] = useState<StoredRental | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [now, setNow] = useState<number>(() => Date.now());
   const [showCheckInput, setShowCheckInput] = useState(false);
   const [bookingIdInput, setBookingIdInput] = useState("");
@@ -66,6 +67,7 @@ export function ActiveRentalNote() {
     fetch("/api/auth/customer/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
+        setIsLoggedIn(Boolean(data?.customer));
         if (data?.activeRental) {
           const ar = data.activeRental;
           const g = ar.gadget || ar.phone;
@@ -86,7 +88,9 @@ export function ActiveRentalNote() {
           setRental(synced);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setIsLoggedIn(false);
+      });
 
     const handleStorageChange = () => loadRentalFromStorage();
     window.addEventListener("grent_rental_updated", handleStorageChange);
@@ -131,6 +135,9 @@ export function ActiveRentalNote() {
       const data = await res.json();
 
       if (!res.ok) {
+        if (res.status === 401) {
+          setIsLoggedIn(false);
+        }
         throw new Error(data.error || "ID Booking tidak ditemukan");
       }
 
@@ -418,7 +425,21 @@ export function ActiveRentalNote() {
       )}
 
       {/* Input untuk cek ID Booking jika customer menyewa lewat device lain */}
-      {showCheckInput && !rental && (
+      {showCheckInput && !rental && isLoggedIn === false && (
+        <div className="border-t border-[var(--line)] bg-[#f8fafc] dark:bg-slate-900/80 p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs animate-in fade-in">
+          <span className="text-[var(--muted)] font-medium">
+            Silakan masuk terlebih dahulu untuk mengecek status ID Booking Anda.
+          </span>
+          <Link
+            href="/login?next=/"
+            className="bg-[var(--cta)] text-white px-3.5 py-1.5 rounded-lg font-semibold hover:bg-[var(--accent)] transition"
+          >
+            Masuk Sekarang →
+          </Link>
+        </div>
+      )}
+
+      {showCheckInput && !rental && isLoggedIn !== false && (
         <form
           onSubmit={handleLookupBooking}
           className="border-t border-[var(--line)] bg-[#f8fafc] dark:bg-slate-900/80 p-3.5 flex flex-wrap items-center gap-2.5 text-xs animate-in fade-in"

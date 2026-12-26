@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdminApi } from "@/lib/auth";
 import { saveUploadedImage } from "@/lib/upload";
+import { isSafeMediaUrl } from "@/lib/profile-validation";
 
 export async function GET() {
   const gadgets = await prisma.gadget.findMany({
@@ -59,27 +60,61 @@ export async function POST(request: Request) {
       stock = Number(body.stock ?? 1);
       description = String(body.description || "");
       imageEmoji = String(body.imageEmoji || "📱");
-      imageUrl = body.imageUrl ? String(body.imageUrl) : null;
+      imageUrl = body.imageUrl ? String(body.imageUrl).trim() : null;
+      if (imageUrl && !isSafeMediaUrl(imageUrl)) {
+        return NextResponse.json(
+          { error: "URL gambar gadget tidak valid." },
+          { status: 400 },
+        );
+      }
     }
 
-    if (!model || !storage || !color || Number.isNaN(dailyPrice) || !description) {
+    if (!model || !storage || !color || !description) {
       return NextResponse.json(
         { error: "Field wajib: model, storage, color, dailyPrice, description" },
         { status: 400 },
       );
     }
 
+    if (!Number.isFinite(dailyPrice) || dailyPrice <= 0) {
+      return NextResponse.json(
+        { error: "Tarif harian harus berupa angka lebih dari 0." },
+        { status: 400 },
+      );
+    }
+
+    if (weeklyPrice !== null && (!Number.isFinite(weeklyPrice) || weeklyPrice <= 0)) {
+      return NextResponse.json(
+        { error: "Tarif mingguan harus berupa angka lebih dari 0." },
+        { status: 400 },
+      );
+    }
+
+    if (monthlyPrice !== null && (!Number.isFinite(monthlyPrice) || monthlyPrice <= 0)) {
+      return NextResponse.json(
+        { error: "Tarif bulanan harus berupa angka lebih dari 0." },
+        { status: 400 },
+      );
+    }
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      return NextResponse.json(
+        { error: "Stok harus berupa bilangan bulat minimal 0." },
+        { status: 400 },
+      );
+    }
+
     const gadget = await prisma.gadget.create({
       data: {
-        model,
-        category,
-        storage,
-        color,
-        dailyPrice,
-        weeklyPrice: weeklyPrice && !Number.isNaN(weeklyPrice) ? weeklyPrice : null,
-        monthlyPrice: monthlyPrice && !Number.isNaN(monthlyPrice) ? monthlyPrice : null,
-        stock: Number.isNaN(stock) ? 1 : stock,
-        description,
+        model: model.trim(),
+        category: category.trim(),
+        storage: storage.trim(),
+        color: color.trim(),
+        dailyPrice: Math.round(dailyPrice),
+        weeklyPrice: weeklyPrice !== null ? Math.round(weeklyPrice) : null,
+        monthlyPrice: monthlyPrice !== null ? Math.round(monthlyPrice) : null,
+        stock,
+        description: description.trim(),
         imageEmoji,
         imageUrl,
       },

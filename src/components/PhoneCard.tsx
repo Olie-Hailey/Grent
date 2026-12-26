@@ -33,7 +33,7 @@ export function PhoneCard({
   return (
     <article
       style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
-      className="card-hover animate-card-stagger group flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
+      className="card-hover animate-card-stagger group flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
     >
       <div className="mb-4 overflow-hidden rounded-xl">
         <PhoneImage
@@ -41,6 +41,7 @@ export function PhoneCard({
           imageEmoji={phone.imageEmoji}
           alt={phone.model}
           className="h-40"
+          priority={index < 3}
         />
       </div>
 
@@ -87,7 +88,7 @@ export function PhoneCard({
         </div>
       </div>
 
-      <div className="mt-auto pt-1 flex items-center justify-between gap-3">
+      <div className="mt-auto pt-1 flex flex-wrap items-center justify-between gap-2.5">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">Mulai dari</p>
           <p className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">

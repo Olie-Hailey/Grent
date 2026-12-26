@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdminApi, getCustomerSession, getSession } from "@/lib/auth";
-import { calculateRentalPrice, daysBetween } from "@/lib/utils";
+import {
+  applyExtraDiscounts,
+  calculateRentalPrice,
+  daysBetween,
+  toDateInputValue,
+} from "@/lib/utils";
 import { getCustomerProfileByEmail } from "@/lib/customer-profile";
+import { getMembershipDiscountPercent } from "@/lib/membership";
+import { evaluatePromoCode } from "@/lib/promo-schedule";
 import { expireOverdueRentals, formatShortDateID } from "@/lib/rental-lifecycle";
 
 class BookingConflictError extends Error {
@@ -44,7 +51,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Pemesanan gagal: Pelanggan wajib login akun Google terlebih dahulu untuk mencegah pemesanan fiktif.",
+            "Pemesanan gagal: Pelanggan wajib login terlebih dahulu untuk mencegah pemesanan fiktif.",
         },
         { status: 401 }
       );
@@ -82,6 +89,7 @@ export async function POST(request: Request) {
       deliveryMethod = "PICKUP",
       deliveryAddress,
       paymentMethod = "CASH",
+      promoCode = "",
       notes,
     } = body;
 
@@ -99,6 +107,13 @@ export async function POST(request: Request) {
       );
     }
 
+    if (cleanName.length < 2 || cleanName.length > 80) {
+      return NextResponse.json(
+        { error: "Nama lengkap harus antara 2 hingga 80 karakter." },
+        { status: 400 }
+      );
+    }
+
     if (cleanPhone.length < 8 || cleanPhone.length > 20) {
       return NextResponse.json(
         { error: "Format nomor telepon tidak valid (8–20 karakter)." },
@@ -106,16 +121,40 @@ export async function POST(request: Request) {
       );
     }
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
+    const cleanAddress =
+      deliveryMethod === "DELIVERY" ? String(deliveryAddress || "").trim() : "";
+    if (deliveryMethod === "DELIVERY" && !cleanAddress) {
+      return NextResponse.json(
+        { error: "Alamat pengantaran wajib diisi untuk metode kurir." },
+        { status: 400 }
+      );
+    }
+    if (cleanAddress.length > 300) {
+      return NextResponse.json(
+        { error: "Alamat pengantaran maksimal 300 karakter." },
+        { status: 400 }
+      );
+    }
+
+    const rawNotes = notes ? String(notes).trim() : "";
+    if (rawNotes.length > 500) {
+      return NextResponse.json(
+        { error: "Catatan tambahan maksimal 500 karakter." },
+        { status: 400 }
+      );
+    }
+
+    const startDateStr = String(startDate).trim().slice(0, 10);
+    const endDateStr = String(endDate).trim().slice(0, 10);
+    const start = new Date(startDateStr);
+    const end = new Date(endDateStr);
 
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
       return NextResponse.json({ error: "Tanggal tidak valid" }, { status: 400 });
     }
 
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    if (start < startOfToday) {
+    const todayWib = toDateInputValue(new Date());
+    if (startDateStr < todayWib) {
       return NextResponse.json(
         { error: "Tanggal mulai sewa tidak boleh di masa lalu." },
         { status: 400 }
@@ -129,14 +168,14 @@ export async function POST(request: Request) {
       );
     }
 
-    if (deliveryMethod === "DELIVERY" && !String(deliveryAddress || "").trim()) {
+    const days = daysBetween(start, end);
+    if (days > 365) {
       return NextResponse.json(
-        { error: "Alamat pengantaran wajib diisi untuk metode kurir." },
+        { error: "Durasi sewa maksimal 365 hari per transaksi." },
         { status: 400 }
       );
     }
 
-    const days = daysBetween(start, end);
     let effectivePkg: "HARIAN" | "MINGGUAN" | "BULANAN" =
       rentalPackage === "BULANAN" || rentalPackage === "MINGGUAN"
         ? rentalPackage
@@ -147,6 +186,32 @@ export async function POST(request: Request) {
     } else if (days >= 7 && days < 30 && effectivePkg === "HARIAN") {
       effectivePkg = "MINGGUAN";
     }
+
+    const cleanPromoCode = String(promoCode || "").trim();
+    const promoCheck = evaluatePromoCode(cleanPromoCode, {
+      days,
+      startDate: startDateStr,
+      rentalPackage: effectivePkg,
+    });
+    if (cleanPromoCode && !promoCheck.valid) {
+      return NextResponse.json(
+        { error: promoCheck.error || "Kode promo tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    // Ambil diskon member aktif dari database (atau fallback sesi customer)
+    const memberAccount = customer
+      ? await prisma.memberAccount.findUnique({
+          where: { email: resolvedEmail },
+          select: { membershipPlan: true, status: true },
+        })
+      : null;
+    const activeMembershipPlan =
+      memberAccount && memberAccount.status === "ACTIVE"
+        ? memberAccount.membershipPlan
+        : customer?.membershipPlan;
+    const memberDiscountPercent = getMembershipDiscountPercent(activeMembershipPlan);
 
     // Masa kadaluarsa pembayaran: 24 jam dari pemesanan
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -183,13 +248,28 @@ export async function POST(request: Request) {
         );
       }
 
-      const { total: totalPrice } = calculateRentalPrice(
+      const { total: baseTotal } = calculateRentalPrice(
         gadget.dailyPrice,
         days,
         effectivePkg,
         gadget.weeklyPrice,
         gadget.monthlyPrice
       );
+
+      const { finalTotal } = applyExtraDiscounts(
+        baseTotal,
+        memberDiscountPercent,
+        promoCheck.discountPercent
+      );
+
+      const noteTags: string[] = [];
+      if (memberDiscountPercent > 0) {
+        noteTags.push(`[Diskon Member ${memberDiscountPercent}%]`);
+      }
+      if (promoCheck.discountPercent > 0 && promoCheck.code) {
+        noteTags.push(`[Promo ${promoCheck.code} -${promoCheck.discountPercent}%]`);
+      }
+      const finalNotes = [rawNotes, ...noteTags].filter(Boolean).join(" ").trim() || null;
 
       const created = await tx.rental.create({
         data: {
@@ -201,13 +281,12 @@ export async function POST(request: Request) {
           endDate: end,
           rentalPackage: effectivePkg,
           deliveryMethod: deliveryMethod === "DELIVERY" ? "DELIVERY" : "PICKUP",
-          deliveryAddress:
-            deliveryMethod === "DELIVERY" ? String(deliveryAddress).trim() : null,
+          deliveryAddress: deliveryMethod === "DELIVERY" ? cleanAddress : null,
           paymentMethod: paymentMethod === "QRIS" ? "QRIS" : "CASH",
           paymentStatus: "UNPAID",
           expiresAt,
-          totalPrice,
-          notes: notes ? String(notes).trim() : null,
+          totalPrice: finalTotal,
+          notes: finalNotes,
           status: "PENDING",
         },
         include: { gadget: true },

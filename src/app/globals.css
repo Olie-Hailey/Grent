@@ -37,6 +37,7 @@ html.dark {
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -49,7 +50,17 @@ body {
   color: var(--foreground);
   font-family: var(--font-body), sans-serif;
   min-height: 100vh;
+  overflow-x: clip;
   transition: background-color 220ms ease, color 220ms ease;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 html.dark body {
@@ -186,7 +197,7 @@ html.dark .skeleton-shimmer {
 }
 
 .animate-card-stagger {
-  animation: cardStaggerIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cardStaggerIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes toastSlideIn {
@@ -230,7 +241,7 @@ html.dark .skeleton-shimmer {
 
 .scroll-reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 @keyframes checkDraw {
@@ -286,7 +297,7 @@ html.dark .skeleton-shimmer {
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* 5. Fallback Dark Mode Surfaces untuk Komponen Legacy */

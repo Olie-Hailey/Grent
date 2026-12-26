@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { scryptSync, timingSafeEqual } from "crypto";
+import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 
 export const SESSION_COOKIE = "irent_session";
 export const CUSTOMER_COOKIE = "grent_customer_session";
@@ -17,6 +17,7 @@ export type CustomerPayload = {
   name: string;
   email: string;
   image?: string;
+  membershipPlan?: string;
 };
 
 function getSecret() {
@@ -42,7 +43,13 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB);
 }
 
-function verifyPassword(inputPass: string, stored: string): boolean {
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const derived = scryptSync(password, salt, 64).toString("hex");
+  return `scrypt:${salt}:${derived}`;
+}
+
+export function verifyPassword(inputPass: string, stored: string): boolean {
   if (stored.startsWith("scrypt:")) {
     const [, salt, hexHash] = stored.split(":");
     if (!salt || !hexHash) return false;
@@ -124,6 +131,10 @@ export async function verifyCustomerSessionToken(token: string): Promise<Custome
       name: String(payload.name || "Customer"),
       email: String(payload.email || ""),
       image: typeof payload.image === "string" ? payload.image : undefined,
+      membershipPlan:
+        typeof payload.membershipPlan === "string"
+          ? payload.membershipPlan
+          : undefined,
     };
   } catch {
     return null;
